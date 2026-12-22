@@ -426,8 +426,7 @@ async def _update_subscription_content(sub_id: str):
             pass
 
     if raw is None:
-        sub["status"] = "error"
-        save_json_file(SUBSCRIPTIONS_FILE, data)
+        await update_subscription_storage(sub_id=sub_id, updates={"status": "error"})
         return
 
     # Parse YAML or base64
@@ -444,8 +443,7 @@ async def _update_subscription_content(sub_id: str):
             node_count = len(proxies)
             content = decoded
         except Exception:
-            sub["status"] = "error"
-            save_json_file(SUBSCRIPTIONS_FILE, data)
+            await update_subscription_storage(sub_id=sub_id, updates={"status": "error"})
             return
 
     # 提取原始规则
@@ -453,17 +451,20 @@ async def _update_subscription_content(sub_id: str):
 
     # Save to sub file
     sub_file = CONFIG_DIR / f"sub_{sub_id}.yaml"
-    sub_file.write_text(content, encoding="utf-8")
+    _atomic_write_text(sub_file, content)
 
     # Update subscription metadata
-    sub["last_updated"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    sub["node_count"] = node_count
-    sub["status"] = "ok" if node_count > 0 else "error"
-    # sub["original_rules"] = original_rules  # 保存原始规则
-    save_json_file(SUBSCRIPTIONS_FILE, data)
+    updated_data = await update_subscription_storage(
+        sub_id=sub_id,
+        updates={
+            "last_updated": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "node_count": node_count,
+            "status": "ok" if node_count > 0 else "error",
+        },
+    )
 
     # Re-apply to mihomo if this is the active subscription
-    if sub_id == data.get("active_subscription"):
+    if sub_id == updated_data.get("active_subscription"):
         await _apply_sub_to_mihomo(sub_id)
 
 
@@ -605,16 +606,48 @@ async def clash_delete(path: str) -> Any:
 
 
 def load_json_file(path: Path, default: Any = None) -> Any:
-    if path.exists():
+    fallback = default if default is not None else {}
+    candidates = (path, path.with_name(f"{path.name}.bak"))
+    for index, candidate in enumerate(candidates):
+        if not candidate.exists():
+            continue
         try:
-            content = path.read_text(encoding="utf-8").strip()
-            if not content:  # 空文件或只含空白
-                return default if default is not None else {}
-            return json.loads(content)
-        except (json.JSONDecodeError, ValueError):
-            # 文件损坏或无法解析，返回默认值
-            return default if default is not None else {}
-    return default if default is not None else {}
+            content = candidate.read_text(encoding="utf-8").strip()
+            if not content:
+                continue
+            data = json.loads(content)
+            if index > 0:
+                logger.warning(f"[JSON:LOAD] {path.name} 为空或损坏，已从备份 {candidate.name} 恢复")
+            return data
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, ValueError):
+            continue
+    return fallback
+
+
+def _atomic_write_text(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.{time.time_ns()}.tmp")
+    try:
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            f.write(content)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+        if os.name != "nt":
+            try:
+                dir_fd = os.open(path.parent, os.O_RDONLY)
+                try:
+                    os.fsync(dir_fd)
+                finally:
+                    os.close(dir_fd)
+            except OSError:
+                pass
+    finally:
+        if tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
 
 
 def save_json_file(path: Path, data: Any) -> None:
@@ -636,7 +669,16 @@ def save_json_file(path: Path, data: Any) -> None:
                 f"original_rules={len(sub.get('original_rules', []))} "
                 f"post_rules={len(sub.get('post_rules', []))}"
             )
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    backup_path = path.with_name(f"{path.name}.bak")
+    if path.exists():
+        try:
+            old_content = path.read_text(encoding="utf-8").strip()
+            if old_content:
+                json.loads(old_content)
+                _atomic_write_text(backup_path, old_content)
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError, ValueError):
+            pass
+    _atomic_write_text(path, json.dumps(data, ensure_ascii=False, indent=2))
 
 
 # ---------------------------------------------------------------------------
