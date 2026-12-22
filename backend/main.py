@@ -836,7 +836,18 @@ async def select_proxy(group: str, body: ProxySelect):
 
 @app.get("/api/proxies/{name}/delay")
 async def get_proxy_delay(name: str, url: str = "http://www.gstatic.com/generate_204", timeout: int = 5000):
-    return await clash_get(f"/proxies/{name}/delay?url={url}&timeout={timeout}")
+    try:
+        return await clash_get(f"/proxies/{name}/delay?url={url}&timeout={timeout}")
+    except httpx.HTTPStatusError as e:
+        status_code = e.response.status_code if e.response is not None else 0
+        if status_code in (408, 503, 504):
+            logger.info(f"[DELAY] {name} timeout (mihomo {status_code})")
+            raise HTTPException(status_code=504, detail="节点测速超时") from None
+        logger.warning(f"[DELAY] {name} failed (mihomo {status_code})")
+        raise HTTPException(status_code=502, detail=f"节点测速失败 (mihomo {status_code})") from None
+    except httpx.HTTPError as e:
+        logger.warning(f"[DELAY] {name} request failed: {type(e).__name__}: {e}")
+        raise HTTPException(status_code=504, detail="节点测速超时") from None
 
 
 # ---------------------------------------------------------------------------
