@@ -138,8 +138,10 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           # tag 事件下 checkout 是 detached HEAD，需切回 main 才能回写版本号
+          # 先还原 Generate version 步骤对 .version.json 的本地改动，避免 checkout 被拦截
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
             git fetch origin main
+            git checkout -- "$VERSION_FILE" || true
             git checkout -B main origin/main
             printf '{"tag":"%s","build":%s}\n' \
               "${{ steps.version.outputs.tag }}" \
