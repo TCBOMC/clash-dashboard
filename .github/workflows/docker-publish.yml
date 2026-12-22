@@ -1,14 +1,10 @@
 name: Build and Push Docker Image
 
+# 仅在推送 v* 标签或手动触发时构建；普通代码提交不触发，也不回写版本号到仓库。
 on:
   push:
-    branches: [main]
     tags:
       - 'v*'
-    paths:
-      - '**'
-      - '!README.md'
-      - '!.version.json'
   workflow_dispatch:
     inputs:
       version_bump:
@@ -21,16 +17,14 @@ on:
           - minor
           - major
 
-env:
-  VERSION_FILE: .version.json
-
 jobs:
   version-manager:
     runs-on: ubuntu-latest
     outputs:
-      full_version: ${{ steps.version.outputs.full_version }}
       version: ${{ steps.version.outputs.version }}
-      build: ${{ steps.version.outputs.build }}
+      release_tag: ${{ steps.version.outputs.release_tag }}
+      checkout_ref: ${{ steps.version.outputs.checkout_ref }}
+      publish: ${{ steps.version.outputs.publish }}
     permissions:
       contents: write
     steps:
@@ -42,130 +36,56 @@ jobs:
 
       - name: Generate version
         id: version
+        shell: bash
         run: |
-          # 获取最新的正式版本 tag（排除 build tag）
-          LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -n1 || echo "v0.0.0")
+          LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -n1)
+          if [ -z "$LATEST_TAG" ]; then LATEST_TAG="v0.0.0.0"; fi
           echo "Latest tag: $LATEST_TAG"
-          LATEST_VERSION=${LATEST_TAG#v}
-          echo "Latest version: $LATEST_VERSION"
-          
-          # 初始化 version.json（如果不存在）
-          if [ ! -f "$VERSION_FILE" ]; then
-            echo "{\"tag\":\"$LATEST_TAG\",\"build\":0}" > $VERSION_FILE
-            echo "Created version.json from tag: $LATEST_TAG"
-          fi
-          
-          # 读取 version.json
-          SAVED_TAG=$(jq -r '.tag' $VERSION_FILE)
-          BUILD=$(jq -r '.build' $VERSION_FILE)
-          echo "Saved tag: $SAVED_TAG, build: $BUILD"
-          
-          # 判断触发类型
-          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            # 情况1: 新 tag 触发
-            NEW_TAG="${{ github.ref_name }}"
-            NEW_VERSION=${NEW_TAG#v}
-            echo "New tag detected: $NEW_TAG"
-            
-            # 更新 version.json（使用 echo 避免 EOF 问题）
-            echo "{\"tag\":\"$NEW_TAG\",\"build\":0}" > $VERSION_FILE
-            BUILD=0
-            VERSION=$NEW_VERSION
-            TAG=$NEW_TAG
-            
-          elif [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ "${{ inputs.version_bump }}" != "" ]; then
-            # 情况2: 手动触发版本升级
-            IFS='.' read -r MAJOR MINOR PATCH <<< "$LATEST_VERSION"
-            
-            case "${{ inputs.version_bump }}" in
-              major)
-                MAJOR=$((MAJOR + 1))
-                MINOR=0
-                PATCH=0
-                ;;
-              minor)
-                MINOR=$((MINOR + 1))
-                PATCH=0
-                ;;
-              patch)
-                PATCH=$((PATCH + 1))
-                ;;
-            esac
-            
-            NEW_VERSION="$MAJOR.$MINOR.$PATCH"
-            NEW_TAG="v$NEW_VERSION"
-            echo "Manual version bump: $NEW_TAG"
-            
-            # 更新 version.json（使用 echo 避免 EOF 问题）
-            echo "{\"tag\":\"$NEW_TAG\",\"build\":0}" > $VERSION_FILE
-            BUILD=0
-            VERSION=$NEW_VERSION
-            TAG=$NEW_TAG
-            
-          else
-            # 情况3: 普通代码更新
-            # 检查当前最新的 tag 是否和 version.json 中保存的一致
-            if [ "$LATEST_TAG" != "$SAVED_TAG" ]; then
-              # 有新的 tag，但这次不是 tag 触发（可能是手动创建的 tag）
-              echo "Latest tag changed to $LATEST_TAG, updating version.json"
-              echo "{\"tag\":\"$LATEST_TAG\",\"build\":0}" > $VERSION_FILE
-              BUILD=0
-              VERSION=$LATEST_VERSION
-              TAG=$LATEST_TAG
-            else
-              # 正常的代码更新，build 加 1
-              BUILD=$((BUILD + 1))
-              VERSION=${SAVED_TAG#v}
-              TAG=$SAVED_TAG
-              echo "Code update: build number increased to $BUILD"
-              
-              # 更新 build 号
-              echo "{\"tag\":\"$TAG\",\"build\":$BUILD}" > $VERSION_FILE
-            fi
-          fi
-          
-          FULL_VERSION="${VERSION}.${BUILD}"
-          echo "Final version: $FULL_VERSION"
-          
-          # 输出版本号
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "build=$BUILD" >> $GITHUB_OUTPUT
-          echo "full_version=$FULL_VERSION" >> $GITHUB_OUTPUT
-          echo "tag=$TAG" >> $GITHUB_OUTPUT
 
-      - name: Commit version file
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          # tag 事件下 checkout 是 detached HEAD，需切回 main 才能回写版本号
-          # 先还原 Generate version 步骤对 .version.json 的本地改动，避免 checkout 被拦截
           if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
-            git fetch origin main
-            git checkout -- "$VERSION_FILE" || true
-            git checkout -B main origin/main
-            printf '{"tag":"%s","build":%s}\n' \
-              "${{ steps.version.outputs.tag }}" \
-              "${{ steps.version.outputs.build }}" > "$VERSION_FILE"
+            TAG="${{ github.ref_name }}"
+            VERSION=${TAG#v}
+            RELEASE_TAG="$TAG"
+            CHECKOUT_REF="$TAG"
+            echo "Tag trigger: $TAG"
+
+          elif [ "${{ github.event_name }}" == "workflow_dispatch" ] && [ -n "${{ inputs.version_bump }}" ]; then
+            LATEST_VERSION=${LATEST_TAG#v}
+            IFS='.' read -r MAJOR MINOR PATCH BUILD <<< "$LATEST_VERSION"
+            PATCH=${PATCH:-0}
+            BUILD=${BUILD:-0}
+            case "${{ inputs.version_bump }}" in
+              major) MAJOR=$((MAJOR + 1)); MINOR=0; PATCH=0; BUILD=0 ;;
+              minor) MINOR=$((MINOR + 1)); PATCH=0; BUILD=0 ;;
+              patch) PATCH=$((PATCH + 1)); BUILD=0 ;;
+            esac
+            VERSION="$MAJOR.$MINOR.$PATCH.$BUILD"
+            TAG="v$VERSION"
+            RELEASE_TAG="$TAG"
+            CHECKOUT_REF="$TAG"
+            if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              git config user.name "github-actions[bot]"
+              git config user.email "github-actions[bot]@users.noreply.github.com"
+              git tag "$TAG"
+              git push origin "$TAG"
+            fi
+            echo "Manual bump: $TAG"
           fi
-          git add "$VERSION_FILE"
-          if git diff --cached --quiet; then
-            echo "No version changes to commit"
-          else
-            git commit -m "chore: update version to ${{ steps.version.outputs.full_version }} [skip ci]"
-            git push origin main
-          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "checkout_ref=$CHECKOUT_REF" >> "$GITHUB_OUTPUT"
+          echo "publish=true" >> "$GITHUB_OUTPUT"
 
   build-push:
     needs: version-manager
     runs-on: ubuntu-latest
-    if: |
-      github.event_name != 'push' ||
-      github.event.head_commit == null ||
-      !contains(github.event.head_commit.message, '[skip ci]')
+    if: needs.version-manager.outputs.publish == 'true'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: ${{ needs.version-manager.outputs.checkout_ref }}
           fetch-depth: 0
 
       - name: Set up Docker Buildx
@@ -184,29 +104,31 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKERHUB_REPO }}:latest
-            ${{ secrets.DOCKERHUB_REPO }}:v${{ needs.version-manager.outputs.full_version }}
+            ${{ secrets.DOCKERHUB_REPO }}:${{ needs.version-manager.outputs.release_tag }}
           platforms: linux/amd64,linux/arm64
           labels: |
             org.opencontainers.image.source=${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.version=${{ needs.version-manager.outputs.full_version }}
+            org.opencontainers.image.version=${{ needs.version-manager.outputs.version }}
 
   create-release:
     needs: [version-manager, build-push]
     runs-on: ubuntu-latest
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: needs.version-manager.outputs.publish == 'true'
     permissions:
       contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: ${{ needs.version-manager.outputs.checkout_ref }}
           fetch-depth: 0
 
       - name: Collect release notes
         id: notes
+        shell: bash
         run: |
-          tag="${{ github.ref_name }}"
+          tag="${{ needs.version-manager.outputs.release_tag }}"
           notes_file=".github/release-notes/$tag.md"
           notes=""
           if [ -f "$notes_file" ]; then
@@ -235,7 +157,7 @@ jobs:
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          tag_name: ${{ needs.version-manager.outputs.release_tag }}
           name: ${{ needs.version-manager.outputs.version }}
           body: ${{ steps.notes.outputs.body }}
           generate_release_notes: ${{ steps.notes.outputs.has_custom != 'true' }}
@@ -243,10 +165,12 @@ jobs:
   update-readme:
     needs: [version-manager, build-push]
     runs-on: ubuntu-latest
-    if: always() && github.ref == 'refs/heads/main'
+    if: always() && needs.build-push.result == 'success'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version-manager.outputs.checkout_ref }}
 
       - name: Update Docker Hub README
         uses: peter-evans/dockerhub-description@v4
