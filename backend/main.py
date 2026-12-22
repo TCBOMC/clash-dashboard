@@ -395,6 +395,52 @@ async def _auto_update_scheduler():
             logger.error(f"[AUTO-UPDATE] Scheduler error: {e}")
 
 
+def parse_subscription_userinfo(headers: Any) -> dict | None:
+    """解析订阅响应头 Subscription-Userinfo 中的剩余流量与到期时间。
+    标准格式: upload=123; download=456; total=789; expire=1700000000
+    仅返回能成功解析的字段；头不存在或全部字段不可解析时返回 None。
+    """
+    raw = None
+    if headers is not None:
+        try:
+            raw = headers.get("subscription-userinfo")
+        except Exception:
+            raw = None
+    if not raw:
+        return None
+
+    values = {}
+    for part in str(raw).split(";"):
+        if "=" not in part:
+            continue
+        key, val = part.split("=", 1)
+        key = key.strip().lower()
+        val = val.strip()
+        try:
+            values[key] = int(val)
+        except ValueError:
+            try:
+                values[key] = float(val)
+            except ValueError:
+                continue
+
+    info = {}
+    total = values.get("total")
+    upload = values.get("upload")
+    download = values.get("download")
+    expire = values.get("expire")
+    if (isinstance(total, (int, float)) and total > 0
+            and isinstance(upload, (int, float)) and upload >= 0
+            and isinstance(download, (int, float)) and download >= 0):
+        used = upload + download
+        info["total_bytes"] = int(total)
+        info["used_bytes"] = int(used)
+        info["remaining_bytes"] = int(max(0.0, total - used))
+    if isinstance(expire, (int, float)) and expire > 0:
+        info["expire"] = int(expire)
+    return info or None
+
+
 async def _update_subscription_content(sub_id: str):
     """Internal function to update subscription content without HTTP error raising."""
 
@@ -405,6 +451,7 @@ async def _update_subscription_content(sub_id: str):
 
     url = sub["url"]
     raw = None
+    userinfo = None
 
     # Try direct download
     try:
@@ -412,6 +459,7 @@ async def _update_subscription_content(sub_id: str):
             resp = await client.get(url, headers={"User-Agent": "clash-verge/1.0.0"})
             resp.raise_for_status()
             raw = resp.text
+            userinfo = parse_subscription_userinfo(resp.headers)
     except Exception:
         pass
 
@@ -422,6 +470,7 @@ async def _update_subscription_content(sub_id: str):
                 resp = await client.get(url, headers={"User-Agent": "clash-verge/1.0.0"})
                 resp.raise_for_status()
                 raw = resp.text
+                userinfo = parse_subscription_userinfo(resp.headers)
         except Exception:
             pass
 
@@ -460,6 +509,7 @@ async def _update_subscription_content(sub_id: str):
             "last_updated": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "node_count": node_count,
             "status": "ok" if node_count > 0 else "error",
+            "userinfo": userinfo,
         },
     )
 
@@ -1404,6 +1454,7 @@ async def update_subscription_now(sub_id: str):
 
     url = sub["url"]
     raw = None
+    userinfo = None
     direct_err = None
 
     # -----------------------------------------------------------------------
@@ -1422,6 +1473,7 @@ async def update_subscription_now(sub_id: str):
             )
             resp.raise_for_status()
             raw = resp.text
+            userinfo = parse_subscription_userinfo(resp.headers)
 
             logger.info(
                 f"[UPDATE:1] Direct fetch OK ({len(raw)} chars)"
@@ -1464,6 +1516,7 @@ async def update_subscription_now(sub_id: str):
                     )
                     resp.raise_for_status()
                     raw = resp.text
+                    userinfo = parse_subscription_userinfo(resp.headers)
 
                     logger.info(
                         f"[UPDATE:1] Proxy fetch OK ({len(raw)} chars)"
@@ -1644,6 +1697,7 @@ async def update_subscription_now(sub_id: str):
             "last_updated": last_updated,
             "node_count": node_count,
             "status": status,
+            "userinfo": userinfo,
         }
     )
 

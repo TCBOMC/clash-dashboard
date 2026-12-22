@@ -134,6 +134,16 @@ canvas#trafficChart{width:100%;height:120px}
 .sub-url{font-size:11px;color:var(--text2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sub-meta{display:flex;gap:16px;margin-top:8px;flex-wrap:wrap}
 .sub-tag{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:4px;white-space:nowrap}
+.sub-ring-wrap{width:64px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.sub-ring{position:relative;width:48px;height:48px;display:flex;align-items:center;justify-content:center}
+.sub-ring-svg{position:absolute;inset:0;width:48px;height:48px;transform:rotate(-90deg)}
+.sub-ring-track{fill:none;stroke:var(--surface3);stroke-width:3.5}
+.sub-ring-fill{fill:none;stroke-width:3.5;stroke-linecap:round;transition:stroke-dashoffset .3s}
+.sub-ring-fill.ok{stroke:var(--green)}
+.sub-ring-fill.warn{stroke:var(--yellow)}
+.sub-ring-fill.danger{stroke:var(--red)}
+.sub-ring-icon{position:relative;font-size:20px;line-height:1}
+.sub-ring-text{font-size:9px;color:var(--text2);white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
 .sub-actions{display:flex;gap:8px;flex-shrink:0}
 .btn{padding:6px 14px;border-radius:var(--radius-sm);font-size:12px;transition:all .15s}
 .btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border)}
@@ -1072,6 +1082,39 @@ async function loadSubscriptions(silent){
   }
 }
 
+function formatSubBytes(n){
+  if(typeof n!=='number'||!isFinite(n)||n<0)return null;
+  const units=['B','KB','MB','GB','TB','PB'];
+  let i=0,v=n;
+  while(v>=1024&&i<units.length-1){v/=1024;i++}
+  return (i===0?Math.round(v):v.toFixed(v>=100?0:v>=10?1:2))+' '+units[i];
+}
+function formatSubExpire(ts){
+  if(typeof ts!=='number'||!isFinite(ts)||ts<=0)return null;
+  const d=new Date(ts*1000);
+  if(isNaN(d.getTime()))return null;
+  const pad=x=>String(x).padStart(2,'0');
+  const text=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const days=Math.ceil((d.getTime()-Date.now())/86400000);
+  return {text,days,expired:d.getTime()<Date.now()};
+}
+function renderSubRing(info){
+  if(!info||typeof info!=='object'||typeof info.remaining_bytes!=='number'||typeof info.total_bytes!=='number'||info.total_bytes<=0)return '<div class="sub-ring-wrap"><div class="sub-ring"><span class="sub-ring-icon">📦</span></div></div>';
+  const remaining=Math.max(0,info.remaining_bytes);
+  const pct=Math.min(100,Math.max(0,remaining/info.total_bytes*100));
+  const level=pct<=10?'danger':pct<=30?'warn':'ok';
+  const offset=(125.7*(1-pct/100)).toFixed(1);
+  const rem=formatSubBytes(remaining),total=formatSubBytes(info.total_bytes);
+  const used=typeof info.used_bytes==='number'?formatSubBytes(info.used_bytes):null;
+  const tip=`剩余流量 ${rem} / 共 ${total}${used?`（已用 ${used}）`:''}`;
+  return `<div class="sub-ring-wrap" title="${tip}"><div class="sub-ring"><svg class="sub-ring-svg" viewBox="0 0 48 48"><circle class="sub-ring-track" cx="24" cy="24" r="20"/><circle class="sub-ring-fill ${level}" cx="24" cy="24" r="20" stroke-dasharray="125.7" stroke-dashoffset="${offset}"/></svg><span class="sub-ring-icon">📦</span></div><div class="sub-ring-text">${rem.replace(' ','')}/${total.replace(' ','')}</div></div>`;
+}
+function renderSubExpireTag(info){
+  const exp=formatSubExpire(info&&info.expire);
+  if(!exp)return '';
+  const badge=exp.expired?'<span style="color:var(--red)">已过期</span>':`<span>剩余 ${exp.days} 天</span>`;
+  return `<span class="sub-tag">📅 到期 ${exp.text} ${badge}</span>`;
+}
 function renderSubscriptions(activeId){
   try {
     const list=document.getElementById('sub-list');
@@ -1083,7 +1126,7 @@ function renderSubscriptions(activeId){
       return;
     }
     if(empty) empty.style.display='none';
-    list.innerHTML=subsData.map(s=>`<div class="sub-card ${s.id===activeId?'active-sub':''}" id="subcard-${s.id}" onclick="activateSubByClick('${s.id}','${activeId||''}')"><div style="font-size:28px">📦</div><div class="sub-info"><div class="flex items-center gap-8"><div class="sub-name">${s.name}</div>${s.id===activeId?'<span class="badge badge-active">已激活</span>':''}<span class="badge badge-${s.status||'pending'}">${{ok:'正常',error:'错误',pending:'待更新'}[s.status]||s.status}</span></div><div class="sub-url">${s.url||'(无链接)'}</div><div class="sub-meta"><span class="sub-tag">🕐 ${s.last_updated?s.last_updated.replace('T',' '):'从未更新'}</span><span class="sub-tag">📡 ${s.node_count} 个节点</span>${s.auto_update?`<span class="sub-tag">🔄 自动更新 ${s.update_interval}分钟</span>`:''}</div></div><div class="sub-actions" onclick="event.stopPropagation()"><button class="btn btn-ghost" onclick="openEditSub('${s.id}')">修改</button><button class="btn btn-ghost" onclick="updateSub('${s.id}')">更新</button><button class="btn btn-danger" onclick="deleteSub('${s.id}')">删除</button></div></div>`).join('');
+    list.innerHTML=subsData.map(s=>`<div class="sub-card ${s.id===activeId?'active-sub':''}" id="subcard-${s.id}" onclick="activateSubByClick('${s.id}','${activeId||''}')">${renderSubRing(s.userinfo)}<div class="sub-info"><div class="flex items-center gap-8"><div class="sub-name">${s.name}</div>${s.id===activeId?'<span class="badge badge-active">已激活</span>':''}<span class="badge badge-${s.status||'pending'}">${{ok:'正常',error:'错误',pending:'待更新'}[s.status]||s.status}</span></div><div class="sub-url">${s.url||'(无链接)'}</div><div class="sub-meta"><span class="sub-tag">🕐 ${s.last_updated?s.last_updated.replace('T',' '):'从未更新'}</span><span class="sub-tag">📡 ${s.node_count} 个节点</span>${s.auto_update?`<span class="sub-tag">🔄 自动更新 ${s.update_interval}分钟</span>`:''}${renderSubExpireTag(s.userinfo)}</div></div><div class="sub-actions" onclick="event.stopPropagation()"><button class="btn btn-ghost" onclick="openEditSub('${s.id}')">修改</button><button class="btn btn-ghost" onclick="updateSub('${s.id}')">更新</button><button class="btn btn-danger" onclick="deleteSub('${s.id}')">删除</button></div></div>`).join('');
   } catch(e) {
     console.error('[renderSubscriptions ERROR]', e.message, e.stack);
     toast('渲染订阅列表失败: '+e.message, 'error');
