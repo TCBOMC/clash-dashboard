@@ -48,6 +48,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from i18n import parse_accept_language, set_language, t
+
 # 共享 httpx 客户端，避免每次请求重建连接池
 _http_client: httpx.AsyncClient | None = None
 LAUNCHER_CMD_PORT=9099
@@ -535,6 +537,7 @@ async def start_scheduler():
 @app.middleware("http")
 async def log_all_requests(request: Request, call_next):
     """Log every incoming request and its response status."""
+    set_language(parse_accept_language(request.headers.get("accept-language")))
     logger.debug(f"[HTTP] {request.method} {request.url.path}")
     try:
         response = await call_next(request)
@@ -892,12 +895,12 @@ async def get_proxy_delay(name: str, url: str = "http://www.gstatic.com/generate
         status_code = e.response.status_code if e.response is not None else 0
         if status_code in (408, 503, 504):
             logger.info(f"[DELAY] {name} timeout (mihomo {status_code})")
-            raise HTTPException(status_code=504, detail="节点测速超时") from None
+            raise HTTPException(status_code=504, detail=t("delay.timeout")) from None
         logger.warning(f"[DELAY] {name} failed (mihomo {status_code})")
-        raise HTTPException(status_code=502, detail=f"节点测速失败 (mihomo {status_code})") from None
+        raise HTTPException(status_code=502, detail=t("delay.failed", status_code=status_code)) from None
     except httpx.HTTPError as e:
         logger.warning(f"[DELAY] {name} request failed: {type(e).__name__}: {e}")
-        raise HTTPException(status_code=504, detail="节点测速超时") from None
+        raise HTTPException(status_code=504, detail=t("delay.timeout")) from None
 
 
 # ---------------------------------------------------------------------------
@@ -1088,9 +1091,9 @@ async def create_subscription_from_file(
     auto_update = auto_update and bool(url)
 
     if not name:
-        raise HTTPException(status_code=400, detail="订阅名称不能为空")
+        raise HTTPException(status_code=400, detail=t("sub.name_required"))
     if not file:
-        raise HTTPException(status_code=400, detail="请选择配置文件")
+        raise HTTPException(status_code=400, detail=t("sub.file_required"))
 
     # Read and parse the uploaded YAML file
     content = await file.read()
@@ -1100,12 +1103,12 @@ async def create_subscription_from_file(
         try:
             raw_text = content.decode("gbk")
         except Exception:
-            raise HTTPException(status_code=400, detail="文件编码不支持，请使用 UTF-8 编码的 YAML 文件")
+            raise HTTPException(status_code=400, detail=t("file.encoding"))
 
     try:
         cfg = yaml.safe_load(raw_text)
     except Exception as e:
-        raise HTTPException(status_code=400, detail=f"YAML 解析失败: {e}")
+        raise HTTPException(status_code=400, detail=t("file.yaml_parse", error=e))
 
     proxies = cfg.get("proxies", []) or []
     proxy_count = len(proxies)
@@ -1120,7 +1123,7 @@ async def create_subscription_from_file(
         logger.info(f"[FILE:SUB] Saved sub config with {proxy_count} proxies to {sub_file}")
     except Exception as e:
         logger.error(f"[FILE:SUB] Failed to save sub config: {e}")
-        raise HTTPException(status_code=500, detail=f"保存配置文件失败: {e}")
+        raise HTTPException(status_code=500, detail=t("file.save_failed", error=e))
 
     # Create subscription entry
     new_sub = {
@@ -1172,7 +1175,7 @@ async def update_subscription(
     if not updates:
         raise HTTPException(
             status_code=400,
-            detail="没有需要更新的参数"
+            detail=t("sub.no_updates")
         )
 
     try:
@@ -1267,7 +1270,7 @@ async def update_subscription_from_file(
         except Exception:
             raise HTTPException(
                 status_code=400,
-                detail="文件编码不支持，请使用 UTF-8 编码的 YAML 文件"
+                detail=t("file.encoding")
             )
 
     try:
@@ -1275,7 +1278,7 @@ async def update_subscription_from_file(
     except Exception as e:
         raise HTTPException(
             status_code=400,
-            detail=f"YAML 解析失败: {e}"
+            detail=t("file.yaml_parse", error=e)
         )
 
     proxies = cfg.get("proxies", []) or []
@@ -1304,7 +1307,7 @@ async def update_subscription_from_file(
         )
         raise HTTPException(
             status_code=500,
-            detail=f"保存配置文件失败: {e}"
+            detail=t("file.save_failed", error=e)
         )
 
     # ---------------------------------------------------------------
@@ -1423,7 +1426,7 @@ async def reset_subscription_rules(sub_id: str):
 
     return {
         "success": True,
-        "message": "规则已重置，恢复到订阅原始配置"
+        "message": t("rules.reset_done")
     }
 
 
@@ -1822,7 +1825,7 @@ async def _apply_sub_to_mihomo(sub_id: str):
     sub_file = CONFIG_DIR / f"sub_{sub_id}.yaml"
     if not sub_file.exists():
         logger.warning(f"[_APPLY] Sub file not found: {sub_file}")
-        raise HTTPException(status_code=400, detail="订阅配置文件不存在，请先点击「更新」下载或通过文件上传配置")
+        raise HTTPException(status_code=400, detail=t("sub.file_missing"))
 
     sub_content = sub_file.read_text(encoding="utf-8").strip()
     logger.debug(f"[_APPLY] Read {len(sub_content)} chars from {sub_file}")
@@ -1846,10 +1849,10 @@ async def _apply_sub_to_mihomo(sub_id: str):
                     logger.info(f"[_APPLY] Double base64 decode OK")
                 except Exception as dd_err:
                     logger.error(f"[_APPLY] Decode failed: {dd_err}")
-                    raise HTTPException(status_code=400, detail="订阅内容不是有效的 YAML（尝试了 base64 单次和双次解码）")
+                    raise HTTPException(status_code=400, detail=t("sub.invalid_yaml_b64_twice"))
         except Exception as b64_err:
             logger.error(f"[_APPLY] YAML failed ({yaml_err}), base64 also failed ({b64_err})")
-            raise HTTPException(status_code=400, detail="订阅内容不是有效的 YAML 或 base64 格式")
+            raise HTTPException(status_code=400, detail=t("sub.invalid_yaml_or_b64"))
 
     # 加载订阅元数据
     subs_data = load_json_file(SUBSCRIPTIONS_FILE, {"subscriptions": []})
@@ -2013,7 +2016,7 @@ async def _apply_sub_to_mihomo(sub_id: str):
         except Exception:
             continue
     else:
-        raise HTTPException(status_code=503, detail="mihomo REST API 未在 10 秒内就绪，请检查 mihomo 日志")
+        raise HTTPException(status_code=503, detail=t("mihomo.not_ready"))
 
 
 @app.get("/api/subscriptions/{sub_id}/rules/full")
@@ -2215,7 +2218,7 @@ async def save_subscription_rules(sub_id: str, request: Request):
 
         return {
             "success": True,
-            "message": "规则已保存"
+            "message": t("rules.saved")
         }
 
     except HTTPException:

@@ -310,41 +310,51 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
 [data-theme="light"] .transparent-mode .nav-item:hover{background:rgba(0,0,0,0.05)!important}
 [data-theme="light"] .transparent-mode .nav-item.active{background:rgba(107,77,224,0.5)!important}
 </style>
+<script src="locales/zh-CN.js"></script>
+<script src="locales/zh-TW.js"></script>
+<script src="locales/en-US.js"></script>
+<script src="locales/ja-JP.js"></script>
+<script src="locales/ko-KR.js"></script>
+<script src="locales/es-ES.js"></script>
+<script src="locales/fr-FR.js"></script>
+<script src="locales/de-DE.js"></script>
+<script src="locales/ru-RU.js"></script>
+<script src="i18n.js"></script>
 </head>
 <body>
 <div id="app">
   <aside id="sidebar">
     <div class="sidebar-logo">
-      <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" title="收起/展开侧边栏">‹</button>
+      <button class="sidebar-collapse-btn" id="sidebar-collapse-btn" data-i18n-title="nav.collapse" title="收起/展开侧边栏">‹</button>
       <div class="logo-text-wrap"><div class="logo-text">Clash</div><div class="logo-sub">Dashboard</div></div>
     </div>
     <nav class="sidebar-nav">
       <div class="nav-section">
-        <div class="nav-section-title">菜单</div>
-        <div class="nav-item" data-page="overview" onclick="navigate('overview')"><span class="icon">🏠</span><span class="label">概览</span></div>
-        <div class="nav-item" data-page="proxies" onclick="navigate('proxies')"><span class="icon">🌐</span><span class="label">节点</span></div>
-        <div class="nav-item" data-page="connections" onclick="navigate('connections')"><span class="icon">🔗</span><span class="label">连接</span><span class="nav-badge" id="conn-badge">0</span></div>
-        <div class="nav-item" data-page="rules" onclick="navigate('rules')"><span class="icon">📋</span><span class="label">规则</span></div>
-        <div class="nav-item" data-page="logs" onclick="navigate('logs')"><span class="icon">📄</span><span class="label">日志</span></div>
+        <div class="nav-section-title" data-i18n="nav.menu">菜单</div>
+        <div class="nav-item" data-page="overview" onclick="navigate('overview')"><span class="icon">🏠</span><span class="label" data-i18n="nav.overview">概览</span></div>
+        <div class="nav-item" data-page="proxies" onclick="navigate('proxies')"><span class="icon">🌐</span><span class="label" data-i18n="nav.proxies">节点</span></div>
+        <div class="nav-item" data-page="connections" onclick="navigate('connections')"><span class="icon">🔗</span><span class="label" data-i18n="nav.connections">连接</span><span class="nav-badge" id="conn-badge">0</span></div>
+        <div class="nav-item" data-page="rules" onclick="navigate('rules')"><span class="icon">📋</span><span class="label" data-i18n="nav.rules">规则</span></div>
+        <div class="nav-item" data-page="logs" onclick="navigate('logs')"><span class="icon">📄</span><span class="label" data-i18n="nav.logs">日志</span></div>
       </div>
       <div class="nav-section">
-        <div class="nav-section-title">管理</div>
-        <div class="nav-item" data-page="subscriptions" onclick="navigate('subscriptions')"><span class="icon">📦</span><span class="label">订阅管理</span></div>
-        <div class="nav-item" data-page="rulesets" onclick="navigate('rulesets')"><span class="icon">⚙️</span><span class="label">规则配置</span></div>
-        <div class="nav-item" data-page="settings" onclick="navigate('settings')"><span class="icon">🔧</span><span class="label">设置</span></div>
+        <div class="nav-section-title" data-i18n="nav.manage">管理</div>
+        <div class="nav-item" data-page="subscriptions" onclick="navigate('subscriptions')"><span class="icon">📦</span><span class="label" data-i18n="nav.subscriptions">订阅管理</span></div>
+        <div class="nav-item" data-page="rulesets" onclick="navigate('rulesets')"><span class="icon">⚙️</span><span class="label" data-i18n="nav.rulesets">规则配置</span></div>
+        <div class="nav-item" data-page="settings" onclick="navigate('settings')"><span class="icon">🔧</span><span class="label" data-i18n="nav.settings">设置</span></div>
       </div>
     </nav>
     <div class="sidebar-footer">
       <div class="sidebar-status" id="clash-status">
         <span class="status-dot offline" id="status-dot"></span>
-        <span id="status-text">连接中…</span>
+        <span id="status-text" data-i18n="status.connecting">连接中…</span>
       </div>
     </div>
   </aside>
 
   <div id="main">
     <div class="topbar">
-      <div class="topbar-title" id="page-title">概览</div>
+      <div class="topbar-title" id="page-title" data-i18n="nav.overview">概览</div>
       <div id="topbar-actions"></div>
     </div>
     <div class="page-content-wrapper">
@@ -352,19 +362,19 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
             <!-- Overview -->
             <div class="page" id="page-overview">
               <div class="stats-grid mb-20" id="stats-grid">
-                <div class="stat-card purple"><div class="stat-icon">⚡</div><div class="stat-label">Clash 版本</div><div class="stat-value" id="stat-version">—</div></div>
-                <div class="stat-card blue"><div class="stat-icon">🌐</div><div class="stat-label">运行模式</div><div class="stat-value" id="stat-mode">—</div></div>
-                <div class="stat-card green"><div class="stat-icon">⬇️</div><div class="stat-label">累计下载</div><div class="stat-value" id="stat-dl">—</div></div>
-                <div class="stat-card yellow"><div class="stat-icon">⬆️</div><div class="stat-label">累计上传</div><div class="stat-value" id="stat-ul">—</div></div>
-                <div class="stat-card blue"><div class="stat-icon">🔗</div><div class="stat-label">活跃连接</div><div class="stat-value" id="stat-conns">0</div></div>
-                <div class="stat-card purple"><div class="stat-icon">🔌</div><div class="stat-label" id="stat-port-label">混合端口</div><div class="stat-value" id="stat-port">—</div></div>
+                <div class="stat-card purple"><div class="stat-icon">⚡</div><div class="stat-label" data-i18n="overview.clashVersion">Clash 版本</div><div class="stat-value" id="stat-version">—</div></div>
+                <div class="stat-card blue"><div class="stat-icon">🌐</div><div class="stat-label" data-i18n="overview.mode">运行模式</div><div class="stat-value" id="stat-mode">—</div></div>
+                <div class="stat-card green"><div class="stat-icon">⬇️</div><div class="stat-label" data-i18n="overview.downloadTotal">累计下载</div><div class="stat-value" id="stat-dl">—</div></div>
+                <div class="stat-card yellow"><div class="stat-icon">⬆️</div><div class="stat-label" data-i18n="overview.uploadTotal">累计上传</div><div class="stat-value" id="stat-ul">—</div></div>
+                <div class="stat-card blue"><div class="stat-icon">🔗</div><div class="stat-label" data-i18n="overview.activeConnections">活跃连接</div><div class="stat-value" id="stat-conns">0</div></div>
+                <div class="stat-card purple"><div class="stat-icon">🔌</div><div class="stat-label" id="stat-port-label" data-i18n="overview.mixedPort">混合端口</div><div class="stat-value" id="stat-port">—</div></div>
               </div>
               <div class="traffic-chart-wrap mb-16">
                 <div class="chart-header">
-                  <span class="fw-600">实时流量</span>
+                  <span class="fw-600" data-i18n="overview.liveTraffic">实时流量</span>
                   <div class="chart-legend">
-                    <span><span class="legend-dot" style="background:var(--green)"></span>下载</span>
-                    <span><span class="legend-dot" style="background:var(--accent-light)"></span>上传</span>
+                    <span><span class="legend-dot" style="background:var(--green)"></span><span data-i18n="overview.download">下载</span></span>
+                    <span><span class="legend-dot" style="background:var(--accent-light)"></span><span data-i18n="overview.upload">上传</span></span>
                     <span id="live-dl" style="color:var(--green);font-weight:600">0 B/s</span>
                     <span id="live-ul" style="color:var(--accent-light);font-weight:600">0 B/s</span>
                   </div>
@@ -372,12 +382,12 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
                 <canvas id="trafficChart"></canvas>
               </div>
               <div class="card">
-                <div class="card-header"><div class="card-title">代理模式</div></div>
+                <div class="card-header"><div class="card-title" data-i18n="overview.proxyMode">代理模式</div></div>
                 <div class="card-body">
                   <div class="mode-selector">
-                    <button class="mode-btn" id="overview-mode-rule" onclick="setMode('rule')">规则</button>
-                    <button class="mode-btn" id="overview-mode-global" onclick="setMode('global')">全局</button>
-                    <button class="mode-btn" id="overview-mode-direct" onclick="setMode('direct')">直连</button>
+                    <button class="mode-btn" id="overview-mode-rule" onclick="setMode('rule')" data-i18n="mode.rule">规则</button>
+                    <button class="mode-btn" id="overview-mode-global" onclick="setMode('global')" data-i18n="mode.global">全局</button>
+                    <button class="mode-btn" id="overview-mode-direct" onclick="setMode('direct')" data-i18n="mode.direct">直连</button>
                   </div>
                 </div>
               </div>
@@ -392,33 +402,33 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
             <!-- Connections -->
             <div class="page" id="page-connections">
               <div class="flex items-center justify-between mb-16">
-                <input id="conn-search" placeholder="搜索连接…" style="width:220px" oninput="filterConnections()" />
-                <button class="btn btn-danger" onclick="closeAllConns()">关闭全部</button>
+                <input id="conn-search" data-i18n-placeholder="connections.search" placeholder="搜索连接…" style="width:220px" oninput="filterConnections()" />
+                <button class="btn btn-danger" onclick="closeAllConns()" data-i18n="connections.closeAll">关闭全部</button>
               </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>目标</th><th>协议</th><th>规则</th><th>代理链</th><th>下载</th><th>上传</th><th>操作</th></tr></thead>
+                  <thead><tr><th data-i18n="connections.col.destination">目标</th><th data-i18n="connections.col.protocol">协议</th><th data-i18n="connections.col.rule">规则</th><th data-i18n="connections.col.chain">代理链</th><th data-i18n="connections.col.download">下载</th><th data-i18n="connections.col.upload">上传</th><th data-i18n="connections.col.actions">操作</th></tr></thead>
                   <tbody id="conn-tbody"></tbody>
                 </table>
               </div>
-              <div id="conn-empty" class="empty-state" style="display:none"><div class="icon">🔗</div><div class="text">暂无活跃连接</div></div>
+              <div id="conn-empty" class="empty-state" style="display:none"><div class="icon">🔗</div><div class="text" data-i18n="connections.empty">暂无活跃连接</div></div>
             </div>
 
             <!-- Rules -->
             <div class="page" id="page-rules">
               <div class="rules-filter">
-                <input id="rule-search" placeholder="搜索规则…" oninput="filterRules()" />
+                <input id="rule-search" data-i18n-placeholder="rules.search" placeholder="搜索规则…" oninput="filterRules()" />
                 <select id="rule-type-filter" onchange="filterRules()">
-                  <option value="">全部类型</option><option>DOMAIN</option><option>DOMAIN-SUFFIX</option><option>DOMAIN-KEYWORD</option><option>IP-CIDR</option><option>GEOIP</option><option>PROCESS-NAME</option><option>MATCH</option>
+                  <option value="" data-i18n="rules.allTypes">全部类型</option><option>DOMAIN</option><option>DOMAIN-SUFFIX</option><option>DOMAIN-KEYWORD</option><option>IP-CIDR</option><option>GEOIP</option><option>PROCESS-NAME</option><option>MATCH</option>
                 </select>
               </div>
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th>#</th><th>类型</th><th>负载</th><th>代理</th></tr></thead>
+                  <thead><tr><th>#</th><th data-i18n="rules.col.type">类型</th><th data-i18n="rules.col.payload">负载</th><th data-i18n="rules.col.proxy">代理</th></tr></thead>
                   <tbody id="rules-tbody"></tbody>
                 </table>
               </div>
-              <div id="rules-empty" class="empty-state" style="display:none"><div class="icon">📋</div><div class="text">暂无规则</div></div>
+              <div id="rules-empty" class="empty-state" style="display:none"><div class="icon">📋</div><div class="text" data-i18n="rules.empty">暂无规则</div></div>
               <div class="pagination" id="rules-pagination"></div>
             </div>
 
@@ -429,8 +439,8 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
                   <option value="info">Info</option><option value="warning">Warning</option><option value="error">Error</option><option value="debug">Debug</option>
                 </select>
                 <div class="flex gap-8">
-                  <button class="btn btn-ghost" onclick="clearLogs()">清空</button>
-                  <button class="btn btn-ghost" id="log-pause-btn" onclick="toggleLogPause()">暂停</button>
+                  <button class="btn btn-ghost" onclick="clearLogs()" data-i18n="logs.clear">清空</button>
+                  <button class="btn btn-ghost" id="log-pause-btn" onclick="toggleLogPause()" data-i18n="logs.pause">暂停</button>
                 </div>
               </div>
               <div class="log-container" id="log-container"></div>
@@ -438,7 +448,7 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
 
             <!-- Subscriptions -->
             <div class="page" id="page-subscriptions">
-              <div id="sub-empty" class="empty-state"><div class="icon">📦</div><div class="text">还没有订阅，点击右上角添加</div></div>
+              <div id="sub-empty" class="empty-state"><div class="icon">📦</div><div class="text" data-i18n="subs.empty">还没有订阅，点击右上角添加</div></div>
               <div class="sub-list" id="sub-list"></div>
             </div>
 
@@ -447,86 +457,92 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
               <!-- 按钮已移至 topbar，页面内不再重复 -->
               <div class="table-wrap">
                 <table>
-                  <thead><tr><th style="width:80px">位置</th><th>类型</th><th>匹配值</th><th>代理目标</th><th style="width:120px">操作</th></tr></thead>
+                  <thead><tr><th style="width:80px" data-i18n="rulesets.col.position">位置</th><th data-i18n="rulesets.col.type">类型</th><th data-i18n="rulesets.col.match">匹配值</th><th data-i18n="rulesets.col.proxy">代理目标</th><th style="width:120px" data-i18n="rulesets.col.actions">操作</th></tr></thead>
                   <tbody id="ruleset-tbody"></tbody>
                 </table>
               </div>
-              <div id="ruleset-empty" class="empty-state"><div class="icon">⚙️</div><div class="text">尚未加载规则，请先激活一个订阅</div></div>
+              <div id="ruleset-empty" class="empty-state"><div class="icon">⚙️</div><div class="text" data-i18n="rulesets.empty">尚未加载规则，请先激活一个订阅</div></div>
             </div>
 
             <!-- Settings -->
             <div class="page" id="page-settings">
               <div class="settings-section">
-                <div class="settings-title">界面外观</div>
+                <div class="settings-title" data-i18n="settings.appearance">界面外观</div>
                 <div class="settings-row">
-                  <div class="settings-label"><div class="title">主题</div><div class="desc">深色 / 浅色 / 跟随系统</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.language">界面语言</div><div class="desc" data-i18n="settings.languageDesc">选择面板显示语言</div></div>
+                  <div class="settings-control">
+                    <select id="s-language" onchange="I18N.setLang(this.value)"></select>
+                  </div>
+                </div>
+                <div class="settings-row">
+                  <div class="settings-label"><div class="title" data-i18n="settings.theme">主题</div><div class="desc" data-i18n="settings.themeDesc">深色 / 浅色 / 跟随系统</div></div>
                   <div class="settings-control">
                     <select id="s-theme" onchange="applyTheme(this.value)">
-                      <option value="auto">自动（跟随系统）</option>
-                      <option value="dark">深色</option>
-                      <option value="light">浅色</option>
+                      <option value="auto" data-i18n="settings.themeAuto">自动（跟随系统）</option>
+                      <option value="dark" data-i18n="settings.themeDark">深色</option>
+                      <option value="light" data-i18n="settings.themeLight">浅色</option>
                     </select>
                   </div>
                 </div>
                 <div class="settings-row settings-row-inline">
-                  <div class="settings-label"><div class="title">透明背景</div><div class="desc">适配透明窗口（NAS）</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.transparentBg">透明背景</div><div class="desc" data-i18n="settings.transparentBgDesc">适配透明窗口（NAS）</div></div>
                   <div class="settings-control"><div class="toggle" id="s-transparent-bg" onclick="toggleTransparentBg()"></div></div>
                 </div>
               </div>
               <div class="settings-section">
-                <div class="settings-title">Clash 核心配置</div>
+                <div class="settings-title" data-i18n="settings.clashCore">Clash 核心配置</div>
                 <div class="settings-row">
-                  <div class="settings-label"><div class="title">代理端口模式</div><div class="desc">选择端口类型</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.proxyPortMode">代理端口模式</div><div class="desc" data-i18n="settings.proxyPortModeDesc">选择端口类型</div></div>
                   <div class="settings-control">
                     <div class="mode-selector" id="proxy-mode-bar" style="gap:0">
-                      <button class="mode-btn" id="mode-mixed" onclick="setProxyMode('mixed')">混合模式</button>
-                      <button class="mode-btn" id="mode-separated" onclick="setProxyMode('separated')">分离模式</button>
+                      <button class="mode-btn" id="mode-mixed" onclick="setProxyMode('mixed')" data-i18n="settings.modeMixed">混合模式</button>
+                      <button class="mode-btn" id="mode-separated" onclick="setProxyMode('separated')" data-i18n="settings.modeSeparated">分离模式</button>
                     </div>
                   </div>
                 </div>
                 <div class="settings-row" id="row-mixed-port">
-                  <div class="settings-label"><div class="title">混合端口</div><div class="desc">HTTP 和 SOCKS5 共用同一端口</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.mixedPort">混合端口</div><div class="desc" data-i18n="settings.mixedPortDesc">HTTP 和 SOCKS5 共用同一端口</div></div>
                   <div class="settings-control"><input type="number" id="s-mixed-port" value="7890" min="1" max="65535" /></div>
                 </div>
                 <div id="row-separated-ports" style="display:none">
                   <div class="settings-row">
-                    <div class="settings-label"><div class="title">HTTP 端口</div><div class="desc">纯 HTTP 代理端口</div></div>
+                    <div class="settings-label"><div class="title" data-i18n="settings.httpPort">HTTP 端口</div><div class="desc" data-i18n="settings.httpPortDesc">纯 HTTP 代理端口</div></div>
                     <div class="settings-control"><input type="number" id="s-http-port" value="7890" min="1" max="65535" /></div>
                   </div>
                   <div class="settings-row">
-                    <div class="settings-label"><div class="title">SOCKS5 端口</div><div class="desc">纯 SOCKS5 代理端口</div></div>
+                    <div class="settings-label"><div class="title" data-i18n="settings.socksPort">SOCKS5 端口</div><div class="desc" data-i18n="settings.socksPortDesc">纯 SOCKS5 代理端口</div></div>
                     <div class="settings-control"><input type="number" id="s-socks-port" value="7891" min="1" max="65535" /></div>
                   </div>
                 </div>
                 <div class="settings-row settings-row-inline">
-                  <div class="settings-label"><div class="title">允许局域网连接</div><div class="desc">允许局域网内其他设备使用代理</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.allowLan">允许局域网连接</div><div class="desc" data-i18n="settings.allowLanDesc">允许局域网内其他设备使用代理</div></div>
                   <div class="settings-control"><div class="toggle" id="s-allow-lan" onclick="toggleSetting('s-allow-lan')"></div></div>
                 </div>
                 <div class="settings-row settings-row-inline">
-                  <div class="settings-label"><div class="title">IPv6</div><div class="desc">启用 IPv6 解析</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.ipv6">IPv6</div><div class="desc" data-i18n="settings.ipv6Desc">启用 IPv6 解析</div></div>
                   <div class="settings-control"><div class="toggle" id="s-ipv6" onclick="toggleSetting('s-ipv6')"></div></div>
                 </div>
                 <div class="settings-row">
-                  <div class="settings-label"><div class="title">日志级别</div><div class="desc">Clash 核心的日志详细程度</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.logLevel">日志级别</div><div class="desc" data-i18n="settings.logLevelDesc">Clash 核心的日志详细程度</div></div>
                   <div class="settings-control">
                     <select id="s-log-level"><option value="silent">Silent</option><option value="error">Error</option><option value="warning">Warning</option><option value="info" selected>Info</option><option value="debug">Debug</option></select>
                   </div>
                 </div>
               </div>
               <div class="settings-section">
-                <div class="settings-title">API 连接</div>
+                <div class="settings-title" data-i18n="settings.apiConnection">API 连接</div>
                 <div class="settings-row">
-                  <div class="settings-label"><div class="title">Clash API 地址</div><div class="desc">Clash RESTful API 的基础地址</div></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.apiBase">Clash API 地址</div><div class="desc" data-i18n="settings.apiBaseDesc">Clash RESTful API 的基础地址</div></div>
                   <div class="settings-control"><input type="text" id="s-api-base" placeholder="http://clash:9090" /></div>
                 </div>
                 <div class="settings-row">
-                  <div class="settings-label"><div class="title">API 密钥</div><div class="desc">已在环境变量中设置则显示 ****</div></div>
-                  <div class="settings-control"><input type="password" id="s-secret" placeholder="（留空则不修改）" /></div>
+                  <div class="settings-label"><div class="title" data-i18n="settings.apiSecret">API 密钥</div><div class="desc" data-i18n="settings.apiSecretDesc">已在环境变量中设置则显示 ****</div></div>
+                  <div class="settings-control"><input type="password" id="s-secret" data-i18n-placeholder="settings.apiSecretPlaceholder" placeholder="（留空则不修改）" /></div>
                 </div>
               </div>
               <div style="display:flex;gap:10px;margin-top:8px">
-                <button class="btn btn-primary" onclick="saveSettings()">保存设置</button>
-                <button class="btn btn-ghost" onclick="loadSettings()">重置</button>
+                <button class="btn btn-primary" onclick="saveSettings()" data-i18n="settings.save">保存设置</button>
+                <button class="btn btn-ghost" onclick="loadSettings()" data-i18n="settings.reset">重置</button>
               </div>
             </div>
         </div>
@@ -537,31 +553,31 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
 <!-- Modals -->
 <div class="modal-overlay" id="modal-add-sub">
   <div class="modal">
-    <div class="modal-header"><div class="modal-title">添加订阅</div><button class="modal-close" onclick="closeModal('modal-add-sub')">✕</button></div>
+    <div class="modal-header"><div class="modal-title" data-i18n="subs.add">添加订阅</div><button class="modal-close" onclick="closeModal('modal-add-sub')">✕</button></div>
     <div class="modal-body">
-      <div class="form-row"><div class="form-label">订阅名称</div><input id="sub-form-name" placeholder="例如：我的机场" /></div>
-      <div class="form-row"><div class="form-label">订阅文件</div>
+      <div class="form-row"><div class="form-label" data-i18n="subs.name">订阅名称</div><input id="sub-form-name" data-i18n-placeholder="subs.namePlaceholder" placeholder="例如：我的机场" /></div>
+      <div class="form-row"><div class="form-label" data-i18n="subs.file">订阅文件</div>
         <div style="display:flex;gap:8px;align-items:center">
           <input type="file" id="sub-form-file" accept=".yaml,.yml,.txt" onchange="onSubFileChange(this)" style="flex:1" />
-          <span style="color:var(--text2);font-size:12px">或</span>
+          <span style="color:var(--text2);font-size:12px" data-i18n="subs.or">或</span>
         </div>
       </div>
-      <div class="form-row"><div class="form-label">订阅链接 <span id="sub-url-optional" style="color:var(--text2);font-weight:normal;font-size:12px"></span></div><input id="sub-form-url" placeholder="https://…" oninput="onSubUrlChange()" /></div>
+      <div class="form-row"><div class="form-label"><span data-i18n="subs.url">订阅链接</span> <span id="sub-url-optional" style="color:var(--text2);font-weight:normal;font-size:12px"></span></div><input id="sub-form-url" placeholder="https://…" oninput="onSubUrlChange()" /></div>
       <div class="form-row" id="sub-auto-update-row" style="display:none">
-        <div class="form-label">自动更新</div>
+        <div class="form-label" data-i18n="subs.autoUpdate">自动更新</div>
         <div style="display:flex;align-items:center;gap:12px">
           <div class="toggle" id="sub-form-auto-update" onclick="toggleSubAutoUpdate('add')"></div>
-          <span style="color:var(--text2);font-size:12px">开启后按设定间隔自动更新</span>
+          <span style="color:var(--text2);font-size:12px" data-i18n="subs.autoUpdateDesc">开启后按设定间隔自动更新</span>
         </div>
       </div>
       <div class="form-row" id="sub-interval-row" style="display:none">
-        <div class="form-label">自动更新间隔（分钟）</div>
+        <div class="form-label" data-i18n="subs.autoUpdateInterval">自动更新间隔（分钟）</div>
         <input type="number" id="sub-form-interval" value="1440" min="5" />
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-add-sub')">取消</button>
-      <button class="btn btn-primary" onclick="submitAddSub()">添加</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-sub')" data-i18n="subs.cancel">取消</button>
+      <button class="btn btn-primary" onclick="submitAddSub()" data-i18n="subs.addBtn">添加</button>
     </div>
   </div>
 </div>
@@ -571,23 +587,23 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
 
 <div class="modal-overlay" id="modal-edit-sub">
   <div class="modal">
-    <div class="modal-header"><div class="modal-title">修改订阅</div><button class="modal-close" onclick="closeModal('modal-edit-sub')">✕</button></div>
+    <div class="modal-header"><div class="modal-title" data-i18n="subs.edit">修改订阅</div><button class="modal-close" onclick="closeModal('modal-edit-sub')">✕</button></div>
     <div class="modal-body">
       <input type="hidden" id="edit-sub-id" />
-      <div class="form-row"><div class="form-label">订阅名称</div><input id="edit-sub-name" placeholder="订阅名称" /></div>
-      <div class="form-row"><div class="form-label">订阅链接 <span style="color:var(--text2);font-weight:normal;font-size:12px">（留空则不修改）</span></div><input id="edit-sub-url" placeholder="https://…" /></div>
+      <div class="form-row"><div class="form-label" data-i18n="subs.name">订阅名称</div><input id="edit-sub-name" data-i18n-placeholder="subs.editNamePlaceholder" placeholder="订阅名称" /></div>
+      <div class="form-row"><div class="form-label"><span data-i18n="subs.url">订阅链接</span> <span style="color:var(--text2);font-weight:normal;font-size:12px" data-i18n="subs.urlOptionalBlank">（留空则不修改）</span></div><input id="edit-sub-url" placeholder="https://…" /></div>
       <div class="form-row" id="edit-auto-update-row">
-        <div class="form-label">自动更新</div>
+        <div class="form-label" data-i18n="subs.autoUpdate">自动更新</div>
         <div style="display:flex;align-items:center;gap:12px">
           <div class="toggle" id="edit-sub-auto-update" onclick="toggleSubAutoUpdate('edit')"></div>
-          <span style="color:var(--text2);font-size:12px">开启后按设定间隔自动更新</span>
+          <span style="color:var(--text2);font-size:12px" data-i18n="subs.autoUpdateDesc">开启后按设定间隔自动更新</span>
         </div>
       </div>
       <div class="form-row" id="edit-interval-row">
-        <div class="form-label">自动更新间隔（分钟）</div>
+        <div class="form-label" data-i18n="subs.autoUpdateInterval">自动更新间隔（分钟）</div>
         <input type="number" id="edit-sub-interval" value="1440" min="5" />
       </div>
-      <div class="form-row"><div class="form-label">手动更新配置文件</div>
+      <div class="form-row"><div class="form-label" data-i18n="subs.manualFile">手动更新配置文件</div>
         <div style="display:flex;gap:8px;align-items:center">
           <input type="file" id="edit-sub-file" accept=".yaml,.yml,.txt" onchange="onEditSubFileChange(this)" style="flex:1" />
           <span id="edit-sub-file-status" style="color:var(--text2);font-size:12px"></span>
@@ -595,50 +611,50 @@ tbody td{padding:10px 14px;font-size:13px;color:var(--text)}
       </div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-edit-sub')">取消</button>
-      <button class="btn btn-primary" onclick="submitEditSub()">保存</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-sub')" data-i18n="subs.cancel">取消</button>
+      <button class="btn btn-primary" onclick="submitEditSub()" data-i18n="subs.saveBtn">保存</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="modal-add-rule">
   <div class="modal">
-    <div class="modal-header"><div class="modal-title">新增规则</div><button class="modal-close" onclick="closeModal('modal-add-rule')">✕</button></div>
+    <div class="modal-header"><div class="modal-title" data-i18n="rulesets.modalTitle">新增规则</div><button class="modal-close" onclick="closeModal('modal-add-rule')">✕</button></div>
     <div class="modal-body">
       <div class="form-row">
-        <div class="form-label">规则位置</div>
+        <div class="form-label" data-i18n="rulesets.formPosition">规则位置</div>
         <select id="rule-form-position">
-          <option value="pre">⬆ 前置规则（插入到最前面）</option>
-          <option value="post">⬇ 后置规则（追加到最后面）</option>
+          <option value="pre" data-i18n="rulesets.formPositionPre">⬆ 前置规则（插入到最前面）</option>
+          <option value="post" data-i18n="rulesets.formPositionPost">⬇ 后置规则（追加到最后面）</option>
         </select>
-        <div style="font-size:11px;color:var(--text3);margin-top:4px">
+        <div style="font-size:11px;color:var(--text3);margin-top:4px" data-i18n="rulesets.formPositionHint">
           前置规则插入到规则列表最前，后置规则追加到末尾
         </div>
       </div>
       <div class="form-row">
-        <div class="form-label">规则类型</div>
+        <div class="form-label" data-i18n="rulesets.formType">规则类型</div>
         <select id="rule-form-type">
           <option>DOMAIN</option><option>DOMAIN-SUFFIX</option><option>DOMAIN-KEYWORD</option>
           <option>IP-CIDR</option><option>GEOIP</option><option>PROCESS-NAME</option><option>MATCH</option>
         </select>
       </div>
-      <div class="form-row"><div class="form-label">匹配值</div><input id="rule-form-payload" placeholder="例如：google.com（MATCH类型可留空）" /></div>
-      <div class="form-row"><div class="form-label">代理目标</div><input id="rule-form-proxy" placeholder="例如：PROXY 或节点名称" /></div>
+      <div class="form-row"><div class="form-label" data-i18n="rulesets.col.match">匹配值</div><input id="rule-form-payload" data-i18n-placeholder="rulesets.formPayloadPlaceholder" placeholder="例如：google.com（MATCH类型可留空）" /></div>
+      <div class="form-row"><div class="form-label" data-i18n="rulesets.col.proxy">代理目标</div><input id="rule-form-proxy" data-i18n-placeholder="rulesets.formProxyPlaceholder" placeholder="例如：PROXY 或节点名称" /></div>
     </div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-add-rule')">取消</button>
-      <button class="btn btn-primary" onclick="submitAddRule()">添加</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-rule')" data-i18n="subs.cancel">取消</button>
+      <button class="btn btn-primary" onclick="submitAddRule()" data-i18n="subs.addBtn">添加</button>
     </div>
   </div>
 </div>
 
 <div class="modal-overlay" id="modal-raw-config">
   <div class="modal" style="width:680px;max-width:95vw">
-    <div class="modal-header"><div class="modal-title">原始配置文件 (config.yaml)</div><button class="modal-close" onclick="closeModal('modal-raw-config')">✕</button></div>
+    <div class="modal-header"><div class="modal-title" data-i18n="rulesets.rawTitle">原始配置文件 (config.yaml)</div><button class="modal-close" onclick="closeModal('modal-raw-config')">✕</button></div>
     <div class="modal-body"><textarea class="code-editor" id="raw-config-editor"></textarea></div>
     <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('modal-raw-config')">取消</button>
-      <button class="btn btn-primary" onclick="submitRawConfig()">保存并重载</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-raw-config')" data-i18n="subs.cancel">取消</button>
+      <button class="btn btn-primary" onclick="submitRawConfig()" data-i18n="rulesets.saveAndReload">保存并重载</button>
     </div>
   </div>
 </div>
@@ -683,7 +699,11 @@ applyTheme(localStorage.getItem('theme')||'auto');
 if(localStorage.getItem('transparent-bg')==='1'){document.body.classList.add('transparent-mode');const t=document.getElementById('s-transparent-bg');if(t)t.classList.add('on')}
 
 const API='';
-let currentPage='overview',logES=null,logPaused=false;
+const t=(key,params)=>I18N.t(key,params);
+const langHeaders=()=>({'Accept-Language':I18N.getLang()});
+function tOr(key,fallback,params){const val=t(key,params);return val===key?fallback:val}
+function modeLabel(mode){return tOr('mode.'+mode,mode)}
+let currentPage='overview',logES=null,logPaused=false,connTimer=null;
 let allRules=[],allConns=[],rulesPage=1;
 const RULES_PER_PAGE=50;
 let trafficHistory={dl:new Array(60).fill(0),ul:new Array(60).fill(0)};
@@ -755,26 +775,26 @@ function navigate(page){
   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
   document.getElementById(`page-${page}`)?.classList.add('active');
   currentPage=page;
-  const titles={overview:'概览',proxies:'节点',connections:'连接',rules:'规则',logs:'日志',subscriptions:'订阅管理',rulesets:'规则配置',settings:'设置'};
-  document.getElementById('page-title').textContent=titles[page]||page;
+  document.getElementById('page-title').textContent=t('nav.'+page);
   const acts=document.getElementById('topbar-actions');
   acts.innerHTML='';
-  if(page==='subscriptions')acts.innerHTML=`<button class="topbar-btn primary" onclick="openModal('modal-add-sub')">+ 添加订阅</button>`;
+  if(page==='subscriptions')acts.innerHTML=`<button class="topbar-btn primary" onclick="openModal('modal-add-sub')">+ ${t('subs.add')}</button>`;
   if(page==='proxies')acts.innerHTML=`
   <div class="mode-selector" id="proxies-mode-bar">
-    <button class="mode-btn" id="mode-rule" onclick="setMode('rule')" style="height:31px;box-sizing:border-box;padding:6px 16px;">规则</button>
-    <button class="mode-btn" id="mode-global" onclick="setMode('global')" style="height:31px;box-sizing:border-box;padding:6px 16px;">全局</button>
-    <button class="mode-btn" id="mode-direct" onclick="setMode('direct')" style="height:31px;box-sizing:border-box;padding:6px 16px;">直连</button>
+    <button class="mode-btn" id="mode-rule" onclick="setMode('rule')" style="height:31px;box-sizing:border-box;padding:6px 16px;">${t('mode.rule')}</button>
+    <button class="mode-btn" id="mode-global" onclick="setMode('global')" style="height:31px;box-sizing:border-box;padding:6px 16px;">${t('mode.global')}</button>
+    <button class="mode-btn" id="mode-direct" onclick="setMode('direct')" style="height:31px;box-sizing:border-box;padding:6px 16px;">${t('mode.direct')}</button>
   </div>
-  <button class="topbar-btn normal" onclick="loadProxies()">🔄 刷新</button>
-  <button class="topbar-btn normal" onclick="testAllDelay()">⚡ 测速</button>
+  <button class="topbar-btn normal" onclick="loadProxies()">🔄 ${t('proxies.refresh')}</button>
+  <button class="topbar-btn normal" onclick="testAllDelay()">⚡ ${t('proxies.testAll')}</button>
 `;
-  if(page==='rulesets')acts.innerHTML=`<button class="topbar-btn danger" onclick="resetRules()">🔄 重置</button><!-- <button class="topbar-btn" onclick="showRawEditor()">编辑原始配置</button> --><button class="topbar-btn normal" onclick="loadRulesets()">🔄 刷新</button><button class="topbar-btn success" onclick="saveCustomRules()">💾 保存</button><button class="topbar-btn primary" onclick="addRule()">+ 新增规则</button>`;
+  if(page==='rulesets')acts.innerHTML=`<button class="topbar-btn danger" onclick="resetRules()">🔄 ${t('rulesets.reset')}</button><!-- <button class="topbar-btn" onclick="showRawEditor()">编辑原始配置</button> --><button class="topbar-btn normal" onclick="loadRulesets()">🔄 ${t('proxies.refresh')}</button><button class="topbar-btn success" onclick="saveCustomRules()">💾 ${t('rulesets.save')}</button><button class="topbar-btn primary" onclick="addRule()">+ ${t('rulesets.add')}</button>`;
   clearInterval(trafficTimer);
+  clearInterval(connTimer);
   if(logES){logES.close();logES=null}
   if(page==='overview'){loadOverview();startTraffic()}
   if(page==='proxies'){syncModeButtons();loadProxies();}
-  if(page==='connections'){loadConnections();setInterval(loadConnections,2000)}
+  if(page==='connections'){loadConnections();connTimer=setInterval(loadConnections,2000)}
   if(page==='rules')loadRules();
   if(page==='logs')startLogStream();
   if(page==='subscriptions')loadSubscriptions();
@@ -785,7 +805,7 @@ function navigate(page){
 
 async function apiFetch(path,opts={}){
   try {
-    const res=await fetch(`${API}${path}`,{headers:{'Content-Type':'application/json'},...opts});
+    const res=await fetch(`${API}${path}`,{headers:{'Content-Type':'application/json',...langHeaders()},...opts});
     if(!res.ok){
       let msg=`HTTP ${res.status}`;
       try{
@@ -808,17 +828,17 @@ async function loadOverview(){
   try{
     const d=await apiFetch('/api/overview');
     document.getElementById('stat-version').textContent=d.version;
-    document.getElementById('stat-mode').textContent={rule:'规则',global:'全局',direct:'直连'}[d.mode]||d.mode;
+    document.getElementById('stat-mode').textContent=modeLabel(d.mode);
     document.getElementById('stat-dl').textContent=formatBytes(d.download_total);
     document.getElementById('stat-ul').textContent=formatBytes(d.upload_total);
     document.getElementById('stat-conns').textContent=d.active_connections;
     const portLabel=document.getElementById('stat-port-label');
     const portValue=document.getElementById('stat-port');
     if(d.proxy_mode==='separated'){
-      portLabel.textContent='HTTP / SOCKS';
+      portLabel.textContent=t('overview.httpSocksPort');
       portValue.textContent=d.http_port+' / '+d.socks_port;
     }else{
-      portLabel.textContent='混合端口';
+      portLabel.textContent=t('overview.mixedPort');
       portValue.textContent=d.mixed_port;
     }
     document.getElementById('conn-badge').textContent=d.active_connections;
@@ -828,7 +848,7 @@ async function loadOverview(){
     document.getElementById('status-text').textContent=d.version?.startsWith('v')?d.version:`v${d.version||''}`;
   }catch(e){
     document.getElementById('status-dot').className='status-dot offline';
-    document.getElementById('status-text').textContent='未连接';
+    document.getElementById('status-text').textContent=t('status.disconnected');
   }
 }
 
@@ -841,7 +861,7 @@ function startTraffic(){
   trafficTimer=setInterval(async()=>{
     if(currentPage!=='overview')return;
     try{
-      const res=await fetch('/api/connections');
+      const res=await fetch('/api/connections',{headers:langHeaders()});
       const d=await res.json();
       const dlTotal=d.downloadTotal||0,ulTotal=d.uploadTotal||0;
       const dlRate=Math.max(0,dlTotal-prevDl),ulRate=Math.max(0,ulTotal-prevUl);
@@ -876,7 +896,7 @@ function drawChart(){
 }
 
 async function setMode(mode){
-  try{await apiFetch('/api/config',{method:'PATCH',body:JSON.stringify({mode})});toast(`已切换到${{'rule':'规则','global':'全局','direct':'直连'}[mode]}模式`,'success');if(currentPage==='overview')loadOverview();syncModeButtons(mode)}catch(e){toast('切换失败: '+e.message,'error')}
+  try{await apiFetch('/api/config',{method:'PATCH',body:JSON.stringify({mode})});toast(t('mode.switched',{mode:modeLabel(mode)}),'success');if(currentPage==='overview')loadOverview();syncModeButtons(mode)}catch(e){toast(t('mode.switchFailed',{msg:e.message}),'error')}
 }
 
 async function syncModeButtons(mode){
@@ -896,7 +916,7 @@ async function loadProxies(){
     proxiesData=d.proxies||{};
     renderProxies();
     document.getElementById('proxies-loading').style.display='none';
-  }catch(e){document.getElementById('proxies-loading').innerHTML=`<div class="text-muted">加载失败: ${e.message}</div>`}
+  }catch(e){document.getElementById('proxies-loading').innerHTML=`<div class="text-muted">${t('proxies.loadingFailed',{msg:e.message})}</div>`}
 }
 
 function toggleGroup(header){
@@ -914,14 +934,14 @@ function renderProxies(){
   const container=document.getElementById('proxy-group-list');
   container.innerHTML='';
   const groups=Object.entries(proxiesData).filter(([k,v])=>['Selector','URLTest','Fallback','LoadBalance'].includes(v.type));
-  if(!groups.length){container.innerHTML='<div class="empty-state"><div class="icon">🌐</div><div class="text">没有找到代理组</div></div>';return}
+  if(!groups.length){container.innerHTML=`<div class="empty-state"><div class="icon">🌐</div><div class="text">${t('proxies.noGroups')}</div></div>`;return}
   groups.forEach(([gname,gdata])=>{
     const card=document.createElement('div');
     card.className='proxy-group-card'+(saved[gname]?' collapsed':'');
     const members=gdata.all||[];
     const current=gdata.now||'';
-    const typeLabel={Selector:'手动选择',URLTest:'自动测速',Fallback:'故障转移',LoadBalance:'负载均衡'}[gdata.type]||gdata.type;
-    card.innerHTML=`<div class="proxy-group-header" onclick="toggleGroup(this)"><span class="chevron">▼</span><div class="proxy-group-name">${gname}</div><span class="proxy-group-type">${typeLabel}</span><div class="text-sm text-muted">当前: <b style="color:var(--accent-light)">${current||'—'}</b></div><button class="topbar-btn" style="margin-left:auto;border:none" onclick="event.stopPropagation();testGroupDelay('${gname.replace(/'/g,"\\'")}')">⚡ 测速</button></div><div class="proxy-node-grid" id="group-${gname.replace(/\s/g,'_')}"></div>`;
+    const typeLabel=tOr('proxies.groupType.'+gdata.type,gdata.type);
+    card.innerHTML=`<div class="proxy-group-header" onclick="toggleGroup(this)"><span class="chevron">▼</span><div class="proxy-group-name">${gname}</div><span class="proxy-group-type">${typeLabel}</span><div class="text-sm text-muted">${t('proxies.current')} <b style="color:var(--accent-light)">${current||'—'}</b></div><button class="topbar-btn" style="margin-left:auto;border:none" onclick="event.stopPropagation();testGroupDelay('${gname.replace(/'/g,"\\'")}')">⚡ ${t('proxies.testAll')}</button></div><div class="proxy-node-grid" id="group-${gname.replace(/\s/g,'_')}"></div>`;
     container.appendChild(card);
     const grid=card.querySelector('.proxy-node-grid');
     members.forEach(nodeName=>{
@@ -932,7 +952,7 @@ function renderProxies(){
       node.dataset.group=gname;node.dataset.node=nodeName;
       const delay=proxy.history?.length?proxy.history[proxy.history.length-1]?.delay:0;
       const delayClass=!delay?'timeout':delay<200?'fast':delay<500?'medium':'slow';
-      node.innerHTML=`<div class="node-name" title="${nodeName}">${nodeName}</div><div class="node-type">${proxy.type||''}</div><div class="node-delay ${delayClass}" data-delay-node="${encodeURIComponent(nodeName)}">${!delay?'超时':delay+' ms'}</div><button class="node-speed-btn" title="测速" onclick="event.stopPropagation();testNodeDelay('${nodeName.replace(/'/g,"\\'")}')">⚡</button>`;
+      node.innerHTML=`<div class="node-name" title="${nodeName}">${nodeName}</div><div class="node-type">${proxy.type||''}</div><div class="node-delay ${delayClass}" data-delay-node="${encodeURIComponent(nodeName)}">${!delay?t('proxies.timeout'):delay+' ms'}</div><button class="node-speed-btn" title="${t('proxies.testNode')}" onclick="event.stopPropagation();testNodeDelay('${nodeName.replace(/'/g,"\\'")}')">⚡</button>`;
       node.onclick=()=>selectNode(gname,nodeName,node);
       grid.appendChild(node);
     });
@@ -945,8 +965,8 @@ async function selectNode(group,nodeName,el){
     el.closest('.proxy-node-grid').querySelectorAll('.proxy-node').forEach(n=>n.classList.remove('selected'));
     el.classList.add('selected');
     el.closest('.proxy-group-card').querySelector('b').textContent=nodeName;
-    toast(`已切换到 ${nodeName}`,'success');
-  }catch(e){toast('切换失败: '+e.message,'error')}
+    toast(t('proxies.selected',{name:nodeName}),'success');
+  }catch(e){toast(t('mode.switchFailed',{msg:e.message}),'error')}
 }
 
 function _updateNodeDelay(nodeName,delay){
@@ -954,7 +974,7 @@ function _updateNodeDelay(nodeName,delay){
   const els=document.querySelectorAll(`[data-delay-node="${encoded}"]`);
   els.forEach(el=>{
     if(delay===null||delay===0){
-      el.className='node-delay timeout';el.textContent='超时';
+      el.className='node-delay timeout';el.textContent=t('proxies.timeout');
     }else{
       const cls=delay<200?'fast':delay<500?'medium':'slow';
       el.className=`node-delay ${cls}`;el.textContent=delay+' ms';
@@ -965,27 +985,27 @@ function _updateNodeDelay(nodeName,delay){
 async function _speedTestNodes(nodeNames,label){
   const unique=[...new Set(nodeNames.filter(Boolean))];
   if(!unique.length)return;
-  toast(`${label} 测速中…`,'info');
+  toast(t('proxies.testing',{label}),'info');
   const promises=unique.map(nodeName=>{
     return apiFetch(`/api/proxies/${encodeURIComponent(nodeName)}/delay?timeout=3000`)
       .then(d=>_updateNodeDelay(nodeName,d.delay))
       .catch(()=>_updateNodeDelay(nodeName,0));
   });
   await Promise.all(promises);
-  toast(`${label} 测速完成`,'success');
+  toast(t('proxies.testDone',{label}),'success');
 }
 
 async function testNodeDelay(nodeName){
-  await _speedTestNodes([nodeName],'节点 '+nodeName);
+  await _speedTestNodes([nodeName],t('proxies.testNodeLabel',{name:nodeName}));
 }
 async function testGroupDelay(gname){
   const members=proxiesData[gname]?.all||[];
-  await _speedTestNodes(members,'组 '+gname);
+  await _speedTestNodes(members,t('proxies.testGroupLabel',{name:gname}));
 }
 async function testAllDelay(){
   const nodeEls=[...document.querySelectorAll('.proxy-node')];
   const uniqueNodes=[...new Set(nodeEls.map(el=>el.dataset.node).filter(Boolean))];
-  await _speedTestNodes(uniqueNodes,'全量');
+  await _speedTestNodes(uniqueNodes,t('proxies.testAllLabel'));
 }
 
 async function loadConnections(){
@@ -1007,12 +1027,12 @@ function renderConnections(){
   tbody.innerHTML=filtered.map(c=>{
     const m=c.metadata||{};const host=m.host||m.destinationIP||'—';const port=m.destinationPort||'';
     const chain=(c.chains||[]).reverse();
-    return`<tr><td><div>${host}${port?':'+port:''}</div><div class="conn-meta">${m.type||''} ${m.network||''}</div></td><td>${m.network||'—'}</td><td>${c.rule||'—'}<br><span class="conn-meta">${c.rulePayload||''}</span></td><td><div class="chain">${chain.map(n=>`<span class="chain-node">${n}</span>`).join('→')}</div></td><td>${formatBytes(c.download||0)}</td><td>${formatBytes(c.upload||0)}</td><td><button class="btn btn-danger" style="padding:3px 10px;font-size:11px" onclick="closeConn('${c.id}')">断开</button></td></tr>`;
+    return`<tr><td><div>${host}${port?':'+port:''}</div><div class="conn-meta">${m.type||''} ${m.network||''}</div></td><td>${m.network||'—'}</td><td>${c.rule||'—'}<br><span class="conn-meta">${c.rulePayload||''}</span></td><td><div class="chain">${chain.map(n=>`<span class="chain-node">${n}</span>`).join('→')}</div></td><td>${formatBytes(c.download||0)}</td><td>${formatBytes(c.upload||0)}</td><td><button class="btn btn-danger" style="padding:3px 10px;font-size:11px" onclick="closeConn('${c.id}')">${t('connections.close')}</button></td></tr>`;
   }).join('');
 }
 
 async function closeConn(id){try{await apiFetch(`/api/connections/${id}`,{method:'DELETE'})}catch(e){}}
-async function closeAllConns(){try{await apiFetch('/api/connections',{method:'DELETE'});toast('已关闭全部连接','success')}catch(e){}}
+async function closeAllConns(){try{await apiFetch('/api/connections',{method:'DELETE'});toast(t('connections.closedAll'),'success')}catch(e){}}
 
 async function loadRules(){
   try{const d=await apiFetch('/api/rules');allRules=d.rules||[];rulesPage=1;renderRules()}catch(e){}
@@ -1057,7 +1077,7 @@ function startLogStream(){
 }
 
 function clearLogs(){document.getElementById('log-container').innerHTML=''}
-function toggleLogPause(){logPaused=!logPaused;document.getElementById('log-pause-btn').textContent=logPaused?'继续':'暂停'}
+function toggleLogPause(){logPaused=!logPaused;document.getElementById('log-pause-btn').textContent=t(logPaused?'logs.resume':'logs.pause')}
 function changeLogLevel(){startLogStream()}
 
 let subsData=[];
@@ -1076,7 +1096,7 @@ async function loadSubscriptions(silent){
         renderSubscriptions(d.active_subscription||null);
       }catch(_2){
         console.error('[loadSubscriptions RETRY FAILED]', _2.message, _2.stack);
-        toast('加载订阅失败，请刷新重试','error');
+        toast(t('subs.loadFailed'),'error');
       }
     }
   }
@@ -1106,14 +1126,15 @@ function renderSubRing(info){
   const offset=(125.7*(1-pct/100)).toFixed(1);
   const rem=formatSubBytes(remaining),total=formatSubBytes(info.total_bytes);
   const used=typeof info.used_bytes==='number'?formatSubBytes(info.used_bytes):null;
-  const tip=`剩余流量 ${rem} / 共 ${total}${used?`（已用 ${used}）`:''}`;
+  const usedPart=used?t('subs.ringTipUsed',{used}):'';
+  const tip=t('subs.ringTip',{rem,total,usedPart});
   return `<div class="sub-ring-wrap" title="${tip}"><div class="sub-ring"><svg class="sub-ring-svg" viewBox="0 0 48 48"><circle class="sub-ring-track" cx="24" cy="24" r="20"/><circle class="sub-ring-fill ${level}" cx="24" cy="24" r="20" stroke-dasharray="125.7" stroke-dashoffset="${offset}"/></svg><span class="sub-ring-icon">📦</span></div><div class="sub-ring-text">${rem.replace(' ','')}/${total.replace(' ','')}</div></div>`;
 }
 function renderSubExpireTag(info){
   const exp=formatSubExpire(info&&info.expire);
   if(!exp)return '';
-  const badge=exp.expired?'<span style="color:var(--red)">已过期</span>':`<span>剩余 ${exp.days} 天</span>`;
-  return `<span class="sub-tag">📅 到期 ${exp.text} ${badge}</span>`;
+  const badge=exp.expired?`<span style="color:var(--red)">${t('subs.expired')}</span>`:`<span>${t('subs.daysLeft',{days:exp.days})}</span>`;
+  return `<span class="sub-tag">📅 ${t('subs.expire',{text:exp.text})} ${badge}</span>`;
 }
 function renderSubscriptions(activeId){
   try {
@@ -1126,10 +1147,10 @@ function renderSubscriptions(activeId){
       return;
     }
     if(empty) empty.style.display='none';
-    list.innerHTML=subsData.map(s=>`<div class="sub-card ${s.id===activeId?'active-sub':''}" id="subcard-${s.id}" onclick="activateSubByClick('${s.id}','${activeId||''}')">${renderSubRing(s.userinfo)}<div class="sub-info"><div class="flex items-center gap-8"><div class="sub-name">${s.name}</div>${s.id===activeId?'<span class="badge badge-active">已激活</span>':''}<span class="badge badge-${s.status||'pending'}">${{ok:'正常',error:'错误',pending:'待更新'}[s.status]||s.status}</span></div><div class="sub-url">${s.url||'(无链接)'}</div><div class="sub-meta"><span class="sub-tag">🕐 ${s.last_updated?s.last_updated.replace('T',' '):'从未更新'}</span><span class="sub-tag">📡 ${s.node_count} 个节点</span>${s.auto_update?`<span class="sub-tag">🔄 自动更新 ${s.update_interval}分钟</span>`:''}${renderSubExpireTag(s.userinfo)}</div></div><div class="sub-actions" onclick="event.stopPropagation()"><button class="btn btn-ghost" onclick="openEditSub('${s.id}')">修改</button><button class="btn btn-ghost" onclick="updateSub('${s.id}')">更新</button><button class="btn btn-danger" onclick="deleteSub('${s.id}')">删除</button></div></div>`).join('');
+    list.innerHTML=subsData.map(s=>`<div class="sub-card ${s.id===activeId?'active-sub':''}" id="subcard-${s.id}" onclick="activateSubByClick('${s.id}','${activeId||''}')">${renderSubRing(s.userinfo)}<div class="sub-info"><div class="flex items-center gap-8"><div class="sub-name">${s.name}</div>${s.id===activeId?`<span class="badge badge-active">${t('subs.active')}</span>`:''}<span class="badge badge-${s.status||'pending'}">${tOr('subs.status.'+s.status,s.status||t('subs.status.pending'))}</span></div><div class="sub-url">${s.url||t('subs.noUrl')}</div><div class="sub-meta"><span class="sub-tag">🕐 ${s.last_updated?s.last_updated.replace('T',' '):t('subs.neverUpdated')}</span><span class="sub-tag">📡 ${t('subs.nodeCount',{count:s.node_count})}</span>${s.auto_update?`<span class="sub-tag">🔄 ${t('subs.autoUpdateMeta',{interval:s.update_interval})}</span>`:''}${renderSubExpireTag(s.userinfo)}</div></div><div class="sub-actions" onclick="event.stopPropagation()"><button class="btn btn-ghost" onclick="openEditSub('${s.id}')">${t('subs.editBtn')}</button><button class="btn btn-ghost" onclick="updateSub('${s.id}')">${t('subs.updateBtn')}</button><button class="btn btn-danger" onclick="deleteSub('${s.id}')">${t('subs.deleteBtn')}</button></div></div>`).join('');
   } catch(e) {
     console.error('[renderSubscriptions ERROR]', e.message, e.stack);
-    toast('渲染订阅列表失败: '+e.message, 'error');
+    toast(t('subs.renderFailed',{msg:e.message}), 'error');
   }
 }
 
@@ -1144,7 +1165,7 @@ async function submitAddSub(){
   const fileInput=document.getElementById('sub-form-file');
   const file=fileInput.files[0];
 
-  if(!name){toast('请填写订阅名称','error');return}
+  if(!name){toast(t('subs.nameRequired'),'error');return}
 
   if(file){
     const formData=new FormData();
@@ -1154,9 +1175,9 @@ async function submitAddSub(){
     formData.append('auto_update',(autoUpdate&&url)?'true':'false');
     formData.append('file',file);
     try{
-      const res=await fetch('/api/subscriptions/file',{method:'POST',body:formData});
+      const res=await fetch('/api/subscriptions/file',{method:'POST',headers:langHeaders(),body:formData});
       if(!res.ok){
-        const err=await res.json().catch(()=>({detail:'添加失败'}));
+        const err=await res.json().catch(()=>({detail:t('subs.addFailed')}));
         throw new Error(err.detail||`HTTP ${res.status}`);
       }
       const newSub=await res.json();
@@ -1165,11 +1186,11 @@ async function submitAddSub(){
       document.getElementById('sub-form-url').value='';
       fileInput.value='';
       onSubFileChange(fileInput);
-      toast('订阅已添加，正在处理...','success');
+      toast(t('subs.addedProcessing'),'success');
       await new Promise(r=>setTimeout(r,300));
       loadSubscriptions(true);
       setTimeout(()=>autoActivateIfNeeded(newSub.id), 100);
-    }catch(e){toast('添加失败: '+e.message,'error')}
+    }catch(e){toast(t('subs.addFailedWithMsg',{msg:e.message}),'error')}
   }else if(url){
     try{
       const newSub=await apiFetch('/api/subscriptions',{method:'POST',body:JSON.stringify({name,url,auto_update:autoUpdate,update_interval:autoUpdate?interval:0})});
@@ -1177,13 +1198,13 @@ async function submitAddSub(){
       document.getElementById('sub-form-name').value='';
       document.getElementById('sub-form-url').value='';
       document.getElementById('sub-form-auto-update').classList.remove('on');
-      toast('订阅已添加，正在更新...','success');
+      toast(t('subs.addedUpdating'),'success');
       await new Promise(r=>setTimeout(r,300));
       loadSubscriptions(true);
       setTimeout(()=>asyncUpdateAndActivate(newSub.id), 100);
-    }catch(e){toast('添加失败: '+e.message,'error')}
+    }catch(e){toast(t('subs.addFailedWithMsg',{msg:e.message}),'error')}
   }else{
-    toast('请填写订阅链接或选择文件','error');
+    toast(t('subs.urlOrFileRequired'),'error');
   }
 }
 
@@ -1195,7 +1216,7 @@ async function asyncUpdateAndActivate(subId){
     await autoActivateIfNeeded(subId);
   }catch(e){
     console.error('[asyncUpdateAndActivate] failed:',e);
-    toast('更新失败: '+e.message,'error');
+    toast(t('subs.updateFailed',{msg:e.message}),'error');
     loadSubscriptions(true);
   }
 }
@@ -1205,7 +1226,7 @@ async function autoActivateIfNeeded(subId){
     const d=await apiFetch('/api/subscriptions');
     if(!d.active_subscription){
       await apiFetch(`/api/subscriptions/${subId}/activate`,{method:'POST'});
-      toast('订阅已激活','success');
+      toast(t('subs.activated'),'success');
       await new Promise(r=>setTimeout(r,500));
       loadSubscriptions(true);
     }
@@ -1221,10 +1242,10 @@ function onSubFileChange(input){
   const intervalRow=document.getElementById('sub-interval-row');
   const optional=document.getElementById('sub-url-optional');
   if(hasFile){
-    urlInput.placeholder='留空则不启用自动更新（可选）';
+    urlInput.placeholder=t('subs.urlPlaceholderFile');
     urlInput.removeAttribute('required');
     intervalRow.style.opacity='0.5';
-    optional.textContent='（无链接时无效）';
+    optional.textContent=t('subs.urlOptionalNone');
   }else{
     urlInput.placeholder='https://…';
     intervalRow.style.opacity='1';
@@ -1245,7 +1266,7 @@ function onSubUrlChange(){
     autoUpdateRow.style.display='none';
     intervalRow.style.display='none';
     document.getElementById('sub-form-auto-update').classList.remove('on');
-    optional.textContent='（无链接时无效）';
+    optional.textContent=t('subs.urlOptionalNone');
   }
 }
 
@@ -1257,7 +1278,7 @@ function toggleSubAutoUpdate(mode){
 let editingSubData=null;
 function openEditSub(id){
   const sub=subsData.find(s=>s.id===id);
-  if(!sub){toast('订阅不存在','error');return}
+  if(!sub){toast(t('subs.notFound'),'error');return}
   editingSubData=sub;
   document.getElementById('edit-sub-id').value=id;
   document.getElementById('edit-sub-name').value=sub.name||'';
@@ -1277,7 +1298,7 @@ function openEditSub(id){
 function onEditSubFileChange(input){
   const status=document.getElementById('edit-sub-file-status');
   if(input.files&&input.files.length>0){
-    status.textContent='已选择: '+input.files[0].name;
+    status.textContent=t('subs.fileSelected',{name:input.files[0].name});
   }else{
     status.textContent='';
   }
@@ -1292,7 +1313,7 @@ async function submitEditSub(){
   const fileInput=document.getElementById('edit-sub-file');
   const file=fileInput.files[0];
 
-  if(!name){toast('请填写订阅名称','error');return}
+  if(!name){toast(t('subs.nameRequired'),'error');return}
 
   try{
     if(file){
@@ -1302,29 +1323,29 @@ async function submitEditSub(){
       formData.append('update_interval',(autoUpdate&&url)?interval:0);
       formData.append('auto_update',(autoUpdate&&url)?'true':'false');
       formData.append('file',file);
-      const res=await fetch(`/api/subscriptions/${id}/file`,{method:'PUT',body:formData});
+      const res=await fetch(`/api/subscriptions/${id}/file`,{method:'PUT',headers:langHeaders(),body:formData});
       if(!res.ok){
-        const err=await res.json().catch(()=>({detail:'修改失败'}));
+        const err=await res.json().catch(()=>({detail:t('subs.editFailed')}));
         throw new Error(err.detail||`HTTP ${res.status}`);
       }
-      toast('订阅已修改（配置文件已更新）','success');
+      toast(t('subs.modifiedWithFile'),'success');
     }else{
       const body={name};
       if(url!==undefined) body.url=url;
       body.auto_update=autoUpdate&&!!url;
       body.update_interval=(autoUpdate&&url)?interval:0;
       await apiFetch(`/api/subscriptions/${id}`,{method:'PUT',body:JSON.stringify(body)});
-      toast('订阅信息已修改','success');
+      toast(t('subs.modifiedInfo'),'success');
     }
     closeModal('modal-edit-sub');
     await new Promise(r=>setTimeout(r,500));
     loadSubscriptions(true);
-  }catch(e){toast('修改失败: '+e.message,'error')}
+  }catch(e){toast(t('subs.editFailedWithMsg',{msg:e.message}),'error')}
 }
 
 async function updateSub(id){
   const sub=subsData.find(s=>s.id===id);
-  if(!sub){toast('订阅不存在','error');return}
+  if(!sub){toast(t('subs.notFound'),'error');return}
 
   if(!sub.url){
     const input=document.getElementById('update-by-file-input');
@@ -1333,13 +1354,13 @@ async function updateSub(id){
     return;
   }
 
-  toast('正在更新订阅…','info');
+  toast(t('subs.updating'),'info');
   try{
     const d=await apiFetch(`/api/subscriptions/${id}/update`,{method:'POST'});
-    toast(`更新成功，共 ${d.node_count} 个节点`,'success');
+    toast(t('subs.updateSuccess',{count:d.node_count}),'success');
     await new Promise(r=>setTimeout(r,2000));
     loadSubscriptions(true);
-  }catch(e){toast('更新失败: '+e.message,'error')}
+  }catch(e){toast(t('subs.updateFailed',{msg:e.message}),'error')}
 }
 
 async function onUpdateByFileChange(input){
@@ -1348,7 +1369,7 @@ async function onUpdateByFileChange(input){
   if(!file||!id) return;
   input.value='';
 
-  toast('正在通过文件更新订阅…','info');
+  toast(t('subs.updatingByFile'),'info');
   try{
     const formData=new FormData();
     const sub=subsData.find(s=>s.id===id);
@@ -1359,13 +1380,13 @@ async function onUpdateByFileChange(input){
     formData.append('file',file);
     const res=await fetch(`/api/subscriptions/${id}/file`,{method:'PUT',body:formData});
     if(!res.ok){
-      const err=await res.json().catch(()=>({detail:'更新失败'}));
+      const err=await res.json().catch(()=>({detail:t('subs.updateDefaultFailed')}));
       throw new Error(err.detail||`HTTP ${res.status}`);
     }
-    toast('文件更新成功','success');
+    toast(t('subs.fileUpdateSuccess'),'success');
     await new Promise(r=>setTimeout(r,1500));
     loadSubscriptions(true);
-  }catch(e){toast('更新失败: '+e.message,'error')}
+  }catch(e){toast(t('subs.updateFailed',{msg:e.message}),'error')}
 }
 
 async function activateSubByClick(id, activeId){
@@ -1381,7 +1402,7 @@ async function activateSub(id){
     );
 
     if (!result || !result.success) {
-      throw new Error(result?.message || '激活失败');
+      throw new Error(result?.message || t('subs.activateFailed'));
     }
 
     // 后端已经确认激活成功，直接使用返回的 active_subscription
@@ -1389,22 +1410,22 @@ async function activateSub(id){
 
     renderSubscriptions(activeId);
 
-    toast('订阅已激活，配置已重载','success');
+    toast(t('subs.activatedReloaded'),'success');
 
   }catch(e){
     console.error('[activateSub ERROR]', e);
-    toast('激活失败: '+e.message,'error');
+    toast(t('subs.activateFailedWithMsg',{msg:e.message}),'error');
   }
 }
 
 async function deleteSub(id){
-  if(!confirm('确定删除此订阅？'))return;
+  if(!confirm(t('subs.deleteConfirm')))return;
   try{
     await apiFetch(`/api/subscriptions/${id}`,{method:'DELETE'});
-    toast('已删除','success');
+    toast(t('subs.deleted'),'success');
     await new Promise(r=>setTimeout(r,500));
     loadSubscriptions(true);
-  }catch(e){toast('删除失败','error')}
+  }catch(e){toast(t('subs.deleteFailed'),'error')}
 }
 
 // ─── 规则管理 ──────────────────────────────────────────────────────────────
@@ -1678,7 +1699,7 @@ async function loadRulesets() {
             document.getElementById('ruleset-empty').style.display = 'block';
             document.getElementById('ruleset-tbody').innerHTML = '';
 
-            toast('请先激活一个订阅', 'info');
+            toast(t('rulesets.activateFirst'), 'info');
             return;
         }
 
@@ -1721,7 +1742,7 @@ async function loadRulesets() {
 
     } catch (e) {
         console.error('[loadRulesets ERROR]', e);
-        toast('加载规则失败: ' + e.message, 'error');
+        toast(t('rulesets.loadFailed',{msg:e.message}), 'error');
     }
 }
 
@@ -1810,15 +1831,15 @@ function renderRulesetTable() {
         let bgColor = '';
 
         if (r._position === 'pre') {
-            positionLabel = '前置';
+            positionLabel = t('rulesets.position.pre');
             badgeClass = 'badge-pre';
             bgColor = 'rgba(70,211,154,0.08)';
         } else if (r._position === 'post') {
-            positionLabel = '后置';
+            positionLabel = t('rulesets.position.post');
             badgeClass = 'badge-post';
             bgColor = 'rgba(78,205,196,0.08)';
         } else {
-            positionLabel = '原始';
+            positionLabel = t('rulesets.position.original');
             badgeClass = 'badge-original';
             bgColor = 'transparent';
         }
@@ -1875,8 +1896,8 @@ function renderRulesetTable() {
                                 ? ';background:var(--surface3);opacity:0.7;cursor:not-allowed'
                                 : ''}
                         "
-                        placeholder="匹配值（MATCH类型可留空）"
-                        title="${isOriginal ? '原始规则不可修改' : ''}"
+                        placeholder="${t('rulesets.payloadPlaceholder')}"
+                        title="${isOriginal ? t('rulesets.originalReadonly') : ''}"
                     />
                 </td>
 
@@ -1885,7 +1906,7 @@ function renderRulesetTable() {
                         class="rule-proxy"
                         value="${escapeHtmlAttribute(proxy)}"
                         style="width:140px"
-                        placeholder="代理目标"
+                        placeholder="${t('rulesets.col.proxy')}"
                     />
                 </td>
 
@@ -1895,7 +1916,7 @@ function renderRulesetTable() {
                         style="padding:3px 10px;font-size:11px"
                         onclick="deleteRuleRow(this)"
                     >
-                        删除
+                        ${t('rulesets.delete')}
                     </button>
                 </td>
             </tr>
@@ -2053,14 +2074,9 @@ function deleteRuleRow(btn) {
     const position = row.dataset.position;
     const idx = parseInt(row.dataset.idx, 10);
 
-    const label =
-        position === 'pre'
-            ? '前置'
-            : position === 'post'
-                ? '后置'
-                : '原始';
+    const label = t('rulesets.position.' + position);
 
-    if (!confirm(`确定要删除这条${label}规则吗？`)) {
+    if (!confirm(t('rulesets.deleteConfirm',{label}))) {
         return;
     }
 
@@ -2148,7 +2164,7 @@ function deleteRuleRow(btn) {
     renderRulesetTable();
 
     toast(
-        '规则已删除，点击"保存配置"生效',
+        t('rulesets.ruleDeleted'),
         'info'
     );
 }
@@ -2158,7 +2174,7 @@ function deleteRuleRow(btn) {
 
 function addRule() {
     if (!currentActiveSubId) {
-        toast('请先激活一个订阅', 'error');
+        toast(t('rulesets.activateFirst'), 'error');
         return;
     }
 
@@ -2187,7 +2203,7 @@ function submitAddRule() {
         document.getElementById('rule-form-proxy').value.trim();
 
     if (!proxy) {
-        toast('请填写代理目标', 'error');
+        toast(t('rulesets.proxyRequired'), 'error');
         return;
     }
 
@@ -2231,7 +2247,7 @@ function submitAddRule() {
     // 原始规则禁止直接添加
     else {
         toast(
-            '不能直接添加到原始规则，请选择前置或后置',
+            t('rulesets.addToOriginalForbidden'),
             'error'
         );
         return;
@@ -2242,7 +2258,7 @@ function submitAddRule() {
     renderRulesetTable();
 
     toast(
-        '规则已添加，点击"保存配置"生效',
+        t('rulesets.ruleAdded'),
         'success'
     );
 }
@@ -2260,7 +2276,7 @@ function submitAddRule() {
 
 async function saveCustomRules() {
     if (!currentActiveSubId) {
-        toast('没有激活的订阅', 'error');
+        toast(t('rulesets.noActiveSub'), 'error');
         return;
     }
 
@@ -2298,7 +2314,8 @@ async function saveCustomRules() {
                 {
                     method: 'POST',
                     headers: {
-                        'Content-Type': 'application/json'
+                        'Content-Type': 'application/json',
+                        ...langHeaders()
                     },
                     body: JSON.stringify(body)
                 }
@@ -2335,7 +2352,7 @@ async function saveCustomRules() {
 
         toast(
             result.warning ||
-                '规则修改已保存并应用',
+                t('rulesets.savedAndApplied'),
             result.warning
                 ? 'warning'
                 : 'success'
@@ -2354,8 +2371,7 @@ async function saveCustomRules() {
         );
 
         toast(
-            '保存失败: ' +
-            (e.message || '未知错误'),
+            t('rulesets.saveFailed',{msg:e.message || t('rulesets.unknownError')}),
             'error'
         );
     }
@@ -2366,19 +2382,17 @@ async function saveCustomRules() {
 
 async function resetRules() {
     if (!currentActiveSubId) {
-        toast('没有激活的订阅', 'error');
+        toast(t('rulesets.noActiveSub'), 'error');
         return;
     }
 
-    if (!confirm(
-        '确定要重置所有规则修改吗？这将清除所有前置规则、后置规则和对原始规则的修改，恢复到订阅的原始配置。'
-    )) {
+    if (!confirm(t('rulesets.resetConfirm'))) {
         return;
     }
 
     try {
         toast(
-            '正在重置规则...',
+            t('rulesets.resetting'),
             'info'
         );
 
@@ -2387,9 +2401,7 @@ async function resetRules() {
                 `/api/subscriptions/${currentActiveSubId}/rules/reset`,
                 {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    }
+                    headers: langHeaders()
                 }
             );
 
@@ -2418,7 +2430,7 @@ async function resetRules() {
 
         toast(
             result.warning ||
-                '规则已重置，恢复到原始配置',
+                t('rulesets.resetDone'),
             result.warning
                 ? 'warning'
                 : 'success'
@@ -2435,8 +2447,7 @@ async function resetRules() {
         );
 
         toast(
-            '重置失败: ' +
-            (e.message || '未知错误'),
+            t('rulesets.resetFailed',{msg:e.message || t('rulesets.unknownError')}),
             'error'
         );
     }
@@ -2529,7 +2540,8 @@ async function loadSettings(){
     setToggle('s-allow-lan',d.allow_lan);
     setToggle('s-ipv6',d.ipv6);
     document.getElementById('s-theme').value=localStorage.getItem('theme')||'auto';
-  }catch(e){toast('加载设置失败','error')}
+    syncLanguageSelectors();
+  }catch(e){toast(t('settings.loadFailed'),'error')}
 }
 
 async function saveSettings(){
@@ -2546,7 +2558,7 @@ async function saveSettings(){
   };
   const secret=document.getElementById('s-secret').value;
   if(secret)body.clash_secret=secret;
-  try{await apiFetch('/api/settings',{method:'PATCH',body:JSON.stringify(body)});toast('设置已保存','success');loadOverview()}catch(e){toast('保存失败: '+e.message,'error')}
+  try{await apiFetch('/api/settings',{method:'PATCH',body:JSON.stringify(body)});toast(t('settings.saved'),'success');loadOverview()}catch(e){toast(t('settings.saveFailed',{msg:e.message}),'error')}
 }
 
 function toggleSetting(id){document.getElementById(id).classList.toggle('on')}
@@ -2558,12 +2570,40 @@ function toggleTransparentBg(){
 function setToggle(id,val){const el=document.getElementById(id);if(el)val?el.classList.add('on'):el.classList.remove('on')}
 
 async function showRawEditor(){
-  try{const d=await apiFetch('/api/config/raw');document.getElementById('raw-config-editor').value=d.content||'';openModal('modal-raw-config')}catch(e){toast('加载配置失败','error')}
+  try{const d=await apiFetch('/api/config/raw');document.getElementById('raw-config-editor').value=d.content||'';openModal('modal-raw-config')}catch(e){toast(t('settings.configLoadFailed'),'error')}
 }
 
 async function submitRawConfig(){
   const content=document.getElementById('raw-config-editor').value;
-  try{await apiFetch('/api/config/raw',{method:'POST',body:JSON.stringify({content})});closeModal('modal-raw-config');toast('配置已保存并重载','success')}catch(e){toast('保存失败: '+e.message,'error')}
+  try{await apiFetch('/api/config/raw',{method:'POST',body:JSON.stringify({content})});closeModal('modal-raw-config');toast(t('settings.configSaved'),'success')}catch(e){toast(t('settings.saveFailed',{msg:e.message}),'error')}
+}
+
+function fillLanguageSelect(sel){
+  if(!sel)return;
+  sel.innerHTML='';
+  const autoOpt=document.createElement('option');
+  autoOpt.value='auto';
+  autoOpt.textContent=t('lang.auto');
+  sel.appendChild(autoOpt);
+  I18N.available().forEach(code=>{
+    const opt=document.createElement('option');
+    opt.value=code;
+    opt.textContent=I18N.languageName(code);
+    sel.appendChild(opt);
+  });
+  sel.value=I18N.getSetting();
+}
+function syncLanguageSelectors(){
+  fillLanguageSelect(document.getElementById('s-language'));
+}
+
+function onLanguageChange(){
+  syncLanguageSelectors();
+  const fileInput=document.getElementById('sub-form-file');
+  if(fileInput) onSubFileChange(fileInput); else onSubUrlChange();
+  const pauseBtn=document.getElementById('log-pause-btn');
+  if(pauseBtn) pauseBtn.textContent=t(logPaused?'logs.resume':'logs.pause');
+  navigate(currentPage);
 }
 
 function toast(msg,type='info'){
@@ -2584,11 +2624,13 @@ function formatBytes(bytes){
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
+  I18N.init(onLanguageChange);
+  syncLanguageSelectors();
   initSidebarCollapse();
   const lastPage=localStorage.getItem('clash_last_page')||'overview';
   navigate(lastPage);
   setInterval(async()=>{
-    try{const d=await apiFetch('/api/health');const ok=d.status==='ok';document.getElementById('status-dot').className='status-dot'+(ok?'':' offline');document.getElementById('status-text').textContent=ok?(d.clash?.version?.startsWith('v')?d.clash.version:`v${d.clash?.version||''}`):'未连接'}catch{document.getElementById('status-dot').className='status-dot offline'}
+    try{const d=await apiFetch('/api/health');const ok=d.status==='ok';document.getElementById('status-dot').className='status-dot'+(ok?'':' offline');document.getElementById('status-text').textContent=ok?(d.clash?.version?.startsWith('v')?d.clash.version:`v${d.clash?.version||''}`):t('status.disconnected')}catch{document.getElementById('status-dot').className='status-dot offline'}
   },10000);
   setInterval(()=>{
     if(currentPage==='subscriptions'){
